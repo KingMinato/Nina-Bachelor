@@ -1,4 +1,4 @@
-"""Renders the UI sounds of the three UI styles (Pixel, Skizze, Holz) to WAV files.
+"""Renders the UI sounds of the UI style Holz to WAV files.
 
 The sounds are the WebAudio recipes of the HTML prototypes (Mockup Viewer, UI_Ausarbeitung): oscillator tones and
 filtered noise bursts with exponential frequency and gain ramps. This script renders them offline the same way,
@@ -89,35 +89,6 @@ def write(path, samples):
         w.writeframes(data.tobytes())
 
 
-PIXEL = {
-    "click": [tone(f=660, dur=.06, vol=.07)],
-    "turn": [tone(f=220, f2=330, dur=.14, vol=.05)],
-    "jump": [tone(f=260, f2=820, dur=.2, vol=.07)],
-    "count": [tone(f=880, dur=.06, vol=.07), tone(f=1320, dur=.09, vol=.07, at=.07)],
-    "done": [tone(f=f, dur=.1, vol=.07, at=i * .08) for i, f in enumerate([523, 659, 784, 1046])],
-    "instr": [tone(f=990, dur=.05, vol=.05), tone(f=1480, dur=.06, vol=.05, at=.05)],
-    "panel": [tone(f=330, f2=660, dur=.1, vol=.05)],
-    "type": [tone(f=1200, dur=.018, vol=.025)],
-    "tick": [tone(f=1500, dur=.025, vol=.04)],
-    "coin": [tone(f=988, dur=.07, vol=.07), tone(f=1319, dur=.3, vol=.07, at=.07)],
-    "end": [tone(f=f, dur=.12, vol=.06, at=i * .1) for i, f in enumerate([1046, 784, 659, 523])],
-}
-
-SKIZZE = {
-    "click": [tone(type="sine", f=540, f2=260, dur=.08, vol=.12)],
-    "turn": [noise(dur=.28, f=2600, f2=1200, q=2, vol=.05)],
-    "jump": [tone(type="triangle", f=280, f2=720, dur=.2, vol=.1)],
-    "count": [noise(dur=.05, f=3200, q=3, vol=.06), tone(type="sine", f=880, dur=.14, vol=.06, at=.03)],
-    "done": [noise(dur=.06, f=3000, q=2, vol=.07, at=a) for a in (0, .07, .14)]
-            + [tone(type="sine", f=660, dur=.3, vol=.07, at=.25), tone(type="sine", f=990, dur=.4, vol=.06, at=.37)],
-    "instr": [noise(dur=.14, f=900, f2=200, type="lowpass", vol=.22)],
-    "panel": [noise(dur=.32, f=1600, f2=500, q=1, vol=.09)],
-    "type": [noise(dur=.016, f=4200, q=4, vol=.035)],
-    "tick": [noise(dur=.02, f=3000, q=4, vol=.05)],
-    "coin": [tone(type="sine", f=1480, dur=.18, vol=.06), tone(type="sine", f=1980, dur=.25, vol=.05, at=.06)],
-    "end": [tone(type="sine", f=f, dur=.3, vol=.05, at=i * .12) for i, f in enumerate([784, 659, 523])],
-}
-
 HOLZ = {
     "click": [tone(type="triangle", f=200, f2=120, dur=.1, vol=.22), noise(dur=.02, f=1800, q=2, vol=.06)],
     "turn": [noise(dur=.32, f=650, f2=250, type="lowpass", vol=.07)],
@@ -137,7 +108,7 @@ HOLZ = {
 }
 
 if __name__ == "__main__":
-    for style, sounds in (("Pixel", PIXEL), ("Skizze", SKIZZE), ("Holz", HOLZ)):
+    for style, sounds in (("Holz", HOLZ),):
         for name, parts in sounds.items():
             write(OUT / style / f"{name}.wav", render(parts))
         print(style, len(sounds), "sounds")

@@ -4,17 +4,17 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Baked lighting for all four rooms (menu Mirror Game/Bake Lighting, safe to rerun; rerun after Build Rooms or
-// Build Room Variants). Each room has its own mood: Room 1 bright (mirror tutorial), Room 2 warm, Room 3 dim with a
+// Build Room Variants). Each room has its own mood: Room 1 bright (mirror tutorial), Room 2 warm, Room 3 dimmer with a
 // desk lamp, Room 4 calm. Lights are baked only (nothing realtime on mobile): the shell gets lightmaps, which the
 // mirror copies keep, everything else is lit by light probes (MirrorProbes mirrors them for the copies).
-// Bakes the variant that is active (RoomVariants start variant); the others are not lit correctly.
 public static class LightingBuilder
 {
     const string SettingsPath = "Assets/Scenes/Main_Lighting.lighting";
     static readonly Vector3[] Centres = { Vector3.zero, new Vector3(6.2f, 0, 0), new Vector3(6.2f, 0, -6.2f), new Vector3(0, 0, -6.2f) };
 
     // Ceiling panel brightness and colour per room, the rooms' moods.
-    static readonly float[] Panel = { 30f, 18f, 7f, 19f };
+    // Room 3 stays the dimmest, but bright enough to read the charcoal hints on its walls.
+    static readonly float[] Panel = { 30f, 18f, 15f, 19f };
     static readonly Color[] PanelColour =
     {
         new Color(1f, 0.95f, 0.88f), new Color(1f, 0.85f, 0.66f), new Color(0.9f, 0.93f, 1f), new Color(1f, 0.9f, 0.78f),
@@ -70,7 +70,7 @@ public static class LightingBuilder
         settings.bakedGI = true;
         settings.realtimeGI = false;
         settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
-        settings.lightmapResolution = 16f;
+        settings.lightmapResolution = 32f; // 16 left blocky contact shadows under furniture and frames
         settings.lightmapPadding = 4;
         settings.lightmapMaxSize = 1024;
         settings.lightmapCompression = LightmapCompression.NormalQuality;
@@ -80,8 +80,8 @@ public static class LightingBuilder
         settings.aoExponentIndirect = 1f;
         settings.aoExponentDirect = 0f;
         settings.maxBounces = 3;
-        settings.directSampleCount = 32;
-        settings.indirectSampleCount = 256;
+        settings.directSampleCount = 64;
+        settings.indirectSampleCount = 512; // 256 left blotches on the plain walls
         settings.environmentSampleCount = 64;
         EditorUtility.SetDirty(settings);
         Lightmapping.lightingSettings = settings;

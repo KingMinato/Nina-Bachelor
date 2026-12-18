@@ -5,9 +5,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Builds the furnishing variants of Rooms 1-4 in the open scene (Main.unity) as mockups to compare:
-// materials for the shell (floor, walls, ceiling, door leaf), furniture from the Synty packs and door models.
-// The shell itself (walls, mirror openings, door, waypoints) is not changed. Rebuilding replaces all variants.
+// Builds the furnishing of Rooms 1-4 in the open scene (Main.unity), the variant Holz (the thesis author's choice; the
+// other variants were removed 2026-12-18): materials for the shell (floor, walls, ceiling, door leaf), furniture from
+// the Synty packs and door models. The shell itself (walls, mirror openings, door, waypoints) is not changed.
+// Rebuilding replaces the variant.
 // Menu: Mirror Game/Build Room Variants. Requires the licensed Synty packs (Office, Dungeon, Western Frontier, Generic) and Backrock (cow figurine),
 // which are not in the repository.
 //
@@ -84,7 +85,7 @@ public static class RoomVariantBuilder
         manager.transform.SetParent(world, false);
         var variants = new List<RoomVariant>();
         foreach (var (name, build) in new (string, System.Action<Variant>)[]
-                 { ("Grau", Grau), ("Buero", Buero), ("Holz", Holz), ("Stein", Stein), ("Huette", Huette) })
+                 { ("Holz", Holz) })
         {
             var v = new Variant
             {
@@ -110,15 +111,6 @@ public static class RoomVariantBuilder
             v.SetPartsActive(false);
         variants[start].SetPartsActive(true);
 
-        foreach (var user in new Object[] { Object.FindFirstObjectByType<GameFlow>(),
-                     Object.FindFirstObjectByType<DebugRoomSwitcher>(FindObjectsInactive.Include) })
-        {
-            if (user == null)
-                continue;
-            var reference = new SerializedObject(user);
-            reference.FindProperty("rooms").objectReferenceValue = roomVariants;
-            reference.ApplyModifiedPropertiesWithoutUndo();
-        }
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(world.gameObject.scene);
@@ -127,34 +119,6 @@ public static class RoomVariantBuilder
     }
 
     // ---------------------------------------------------------------- variants
-
-    // The greybox as it was, for comparison.
-    static void Grau(Variant v) { }
-
-    // Office: carpet, light grey walls, ceiling panel lights, plain office door.
-    static void Buero(Variant v)
-    {
-        v.floor = Mat("Buero_Floor", GenericTextures + "Generic_Carpet.png", new Color(0.78f, 0.8f, 0.84f), 2f);
-        v.wall = Mat("Buero_Wall", GenericTextures + "Generic_Plaster.png", new Color(0.87f, 0.9f, 0.95f), 3f);
-        v.ceiling = Mat("Buero_Ceiling", null, new Color(0.92f, 0.92f, 0.92f));
-        Baseboards(v, Mat("Buero_Trim", null, new Color(0.35f, 0.36f, 0.38f)));
-        DoorModel(v, P(Office, "SM_Bld_Door_02"));
-        for (int i = 0; i < 4; i++)
-            Put(v.rooms[i], P(Office, "SM_Bld_Ceiling_Panel_Light_01"), In(i, i == 3 ? -0.8f : 0f, Height, 0f), ceiling: true);
-
-        Put(v.room1, P(Office, "SM_Prop_Plant_13"), new Vector3(-2.4f, 0f, 2.4f), 20f);
-
-        Put(v.room2, P(Office, "SM_Prop_Plant_13"), In(1, 2.4f, 0f, 2.4f), 70f);
-        Put(v.room2, P(Office, "SM_Prop_Shelf_01"), In(1, -1.9f, 0f, -Side), 0f, wall: Wall.MinusZ);
-
-        Put(v.room3, P(Office, "SM_Prop_Plant_02"), In(2, 2.5f, 0f, 2.5f));
-        Put(v.room3, P(Office, "SM_Prop_WaterCooler_01"), In(2, -2.4f, 0f, -Side), 0f, wall: Wall.MinusZ);
-
-        Put(v.room4, P(Office, "SM_Prop_Shelf_01"), In(3, -Side, 0f, -1.9f), 90f, wall: Wall.MinusX);
-        Put(v.room4, P(Office, "SM_Prop_Plant_02"), In(3, -2.55f, 0f, 1.9f));
-        Put(v.room4, P(Office, "SM_Prop_WaterCooler_01"), In(3, -2.2f, 0f, Side), 180f, wall: Wall.PlusZ);
-        Put(v.room4, P(Office, "SM_Prop_Cabinets_02"), In(3, -1.4f, 0f, -Side), 0f, wall: Wall.MinusZ);
-    }
 
     // Warm: wooden floor, warm white walls, round ceiling lamps, wooden door; furnished like a home (2026-11-13):
     // shelves with books, armchair, sofa, plants, clocks, framed paintings (Tools/paintings.py), the cow figurine
@@ -242,58 +206,6 @@ public static class RoomVariantBuilder
         Put(r4, O("SM_Prop_Couch_04"), In(3, 0.9f, 0f, -Side), 0f, wall: Wall.MinusZ);
         Put(r4, O("SM_Prop_CoatRack_01"), In(3, 2.55f, 0f, 1.4f), -60f);
         Put(r4, P(Generic, "SM_Gen_Prop_Clock_01"), In(3, Side, 2.45f, 0f), -90f, wall: Wall.PlusX);
-    }
-
-    // Stone: stone floor tiles, light stone walls, plank door, hanging lanterns (no light).
-    // Colours above 1 brighten the darker textures: the walls only get ambient light.
-    static void Stein(Variant v)
-    {
-        v.floor = Mat("Stein_Floor", null, new Color(0.55f, 0.55f, 0.55f)); // hidden under the stone tiles
-        v.wall = Mat("Stein_Wall", GenericTextures + "Generic_Rock.png", new Color(1.45f, 1.4f, 1.32f), 3f);
-        v.ceiling = Mat("Stein_Ceiling", GenericTextures + "Generic_Plaster.png", new Color(0.8f, 0.78f, 0.75f), 3f);
-        Baseboards(v, Mat("Stein_Trim", null, new Color(0.4f, 0.39f, 0.37f)), 0.15f, 0.04f);
-        DoorModel(v, P(Dungeon, "SM_Env_Door_03"));
-        for (int i = 0; i < 4; i++)
-        {
-            Put(v.rooms[i], P(Dungeon, "SM_Env_Tiles_Texture_01"), In(i, 0f, 0.005f, 0f), scale: 1.2f);
-            Put(v.rooms[i], P(Dungeon, "SM_Prop_Lantern_02"), In(i, i == 3 ? -0.8f : 0f, Height, 0f), ceiling: true);
-        }
-
-        Put(v.room2, P(Dungeon, "SM_Prop_Bench_01"), In(1, 2f, 0f, Side), 180f, wall: Wall.PlusZ);
-        Put(v.room2, P(Dungeon, "SM_Prop_Vase_01"), In(1, -2.5f, 0f, -2.6f));
-
-        Put(v.room3, P(Dungeon, "SM_Prop_Table_Round_01"), In(2, -2.3f, 0f, -2.3f));
-        Put(v.room3, P(Dungeon, "SM_Prop_Stool_01"), In(2, -1.6f, 0f, -2.6f), 15f);
-        Put(v.room3, P(Dungeon, "SM_Prop_Vase_01"), In(2, 2.5f, 0f, 2.5f));
-
-        Put(v.room4, P(Dungeon, "SM_Prop_Bench_01"), In(3, -1f, 0f, Side), 180f, wall: Wall.PlusZ);
-        Put(v.room4, P(Dungeon, "SM_Prop_Table_Round_01"), In(3, -2.1f, 0f, -2.1f));
-        Put(v.room4, P(Dungeon, "SM_Prop_Stool_01"), In(3, -1.1f, 0f, -2.2f), -15f);
-        Put(v.room4, P(Dungeon, "SM_Prop_Vase_01"), In(3, -2.6f, 0f, 2.6f));
-    }
-
-    // Cabin: wooden planks on walls and floor, lantern, simple wooden furniture.
-    static void Huette(Variant v)
-    {
-        v.floor = Mat("Huette_Floor", GenericTextures + "Generic_Wood.png", new Color(1.05f, 0.95f, 0.85f), 1.5f);
-        v.wall = Mat("Huette_Wall", GenericTextures + "Generic_Wood.png", new Color(1.5f, 1.4f, 1.28f), 2f);
-        v.ceiling = Mat("Huette_Ceiling", GenericTextures + "Generic_Wood.png", new Color(1.3f, 1.2f, 1.1f), 2f);
-        v.door = Mat("Huette_Door", GenericTextures + "Generic_Wood.png", new Color(0.75f, 0.65f, 0.55f), 1f);
-
-        Put(v.room1, P(Western, "SM_Prop_Lantern_01"), new Vector3(-2.6f, 0f, 2.6f), 30f);
-
-        Put(v.room2, P(Western, "SM_Prop_Lantern_01"), In(1, -2.6f, 0f, 2.6f), 30f);
-        Put(v.room2, P(Office, "SM_Prop_Shelf_06"), In(1, Side, 0f, -2.2f), -90f, wall: Wall.PlusX);
-
-        Put(v.room3, P(Western, "SM_Prop_PlantPot_02"), In(2, 2.5f, 0f, 2.5f));
-        Put(v.room3, P(Western, "SM_Prop_Chair_01"), In(2, -2.3f, 0f, -2.3f), 45f);
-        Put(v.room3, P(Western, "SM_Prop_Lantern_01"), In(2, 2.6f, 0f, -2.6f));
-
-        var table = Put(v.room4, P(Western, "SM_Prop_Table_01"), In(3, -1.2f, 0f, Side - 0.1f), -90f, wall: Wall.PlusZ);
-        ChairAt(v.room4, P(Western, "SM_Prop_Chair_01"), table);
-        Put(v.room4, P(Western, "SM_Prop_Lantern_01"), In(3, -1.5f, Bounds(table).max.y, 2.6f));
-        Put(v.room4, P(Office, "SM_Prop_Shelf_06"), In(3, -Side, 0f, -1.9f), 90f, wall: Wall.MinusX);
-        Put(v.room4, P(Western, "SM_Prop_PlantPot_02"), In(3, -2.5f, 0f, 2.5f));
     }
 
     // ---------------------------------------------------------------- helpers
@@ -434,13 +346,14 @@ public static class RoomVariantBuilder
         canvas.transform.localScale = new Vector3(width, height, 1f);
         canvas.GetComponent<Renderer>().sharedMaterial = Mat("Holz_Painting_" + name, texture, Color.white);
 
-        float w = width + 2f * border, h = height + 2f * border;
+        float w = width + 2f * border;
         foreach (var (p, size) in new[]
                  {
                      (new Vector3(0f, (height + border) / 2f, 0f), new Vector3(w, border, depth)),
                      (new Vector3(0f, -(height + border) / 2f, 0f), new Vector3(w, border, depth)),
-                     (new Vector3((width + border) / 2f, 0f, 0f), new Vector3(border, h, depth)),
-                     (new Vector3(-(width + border) / 2f, 0f, 0f), new Vector3(border, h, depth)),
+                     // Sides only between the top and bottom bars: overlapping corners would z-fight.
+                     (new Vector3((width + border) / 2f, 0f, 0f), new Vector3(border, height, depth)),
+                     (new Vector3(-(width + border) / 2f, 0f, 0f), new Vector3(border, height, depth)),
                  })
         {
             var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -496,6 +409,8 @@ public static class RoomVariantBuilder
             b = Bounds(go);
             go.transform.position += target.center - b.center;
             hinge.rotation = turned;
+            // The model replaces the plain leaf, which would z-fight inside it.
+            hinge.Find("DoorLeaf").gameObject.SetActive(false);
         }
     }
 
@@ -517,13 +432,15 @@ public static class RoomVariantBuilder
             foreach (var (wall, outward) in sides)
             {
                 Vector3 mid = Centres[r] + outward * Side, along = new Vector3(outward.z, 0f, outward.x);
+                // The boards on the x walls stop at the z boards: overlapping corners would z-fight.
+                float end = outward.x != 0f ? Side - depth : Side;
                 if (System.Array.IndexOf(DoorWalls[r], wall) < 0)
                 {
-                    Board(v.rooms[r], mid - along * Side, mid + along * Side, -outward);
+                    Board(v.rooms[r], mid - along * end, mid + along * end, -outward);
                     continue;
                 }
-                Board(v.rooms[r], mid - along * Side, mid - along * DoorHalfWidth, -outward);
-                Board(v.rooms[r], mid + along * DoorHalfWidth, mid + along * Side, -outward);
+                Board(v.rooms[r], mid - along * end, mid - along * DoorHalfWidth, -outward);
+                Board(v.rooms[r], mid + along * DoorHalfWidth, mid + along * end, -outward);
             }
         }
     }

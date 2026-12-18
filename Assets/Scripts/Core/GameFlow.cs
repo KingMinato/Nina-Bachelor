@@ -8,10 +8,6 @@ public class GameFlow : MonoBehaviour
     [SerializeField] DebugOverlay debugOverlay;
     [SerializeField] OrientationOverlay orientationOverlay;
     [SerializeField] DebugAvatarSwitcher avatarSwitcher;
-    [SerializeField] DebugRoomSwitcher roomSwitcher;
-    [SerializeField] DebugUiSwitcher uiSwitcher;
-    [SerializeField] RoomVariants rooms;
-    [SerializeField] UiStyles uiStyles;
     [SerializeField] UltimatumController ultimatum;
     [SerializeField] TutorialController tutorial;
     [SerializeField] PlayerActions playerActions;
@@ -56,10 +52,6 @@ public class GameFlow : MonoBehaviour
         urlParams = UrlParams.Parse(GetUrl(), new System.Random());
         if (urlParams.Debug)
             debugOverlay.Show(urlParams);
-        if (urlParams.RoomOverride != "" && !rooms.Apply(urlParams.RoomOverride))
-            Debug.LogWarning("Unknown room variant: " + urlParams.RoomOverride);
-        if (urlParams.UiOverride != "" && !uiStyles.Apply(urlParams.UiOverride))
-            Debug.LogWarning("Unknown UI style: " + urlParams.UiOverride);
 
         SetState(GameState.Init);
         config = await ConfigLoader.LoadAsync();
@@ -75,8 +67,6 @@ public class GameFlow : MonoBehaviour
         {
             avatarSwitcher.study = config.species;
             avatarSwitcher.gameObject.SetActive(true);
-            roomSwitcher.gameObject.SetActive(true);
-            uiSwitcher.gameObject.SetActive(true);
         }
 
         string avatarId = urlParams.AvatarOverride != "" ? urlParams.AvatarOverride : config.SpeciesId(urlParams.Species);

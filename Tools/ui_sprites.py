@@ -1,4 +1,4 @@
-"""Generates the sprites of the three UI styles (Pixel, Skizze, Holz) into Assets/Art/UI/Styles.
+"""Generates the sprites of the UI style Holz into Assets/Art/UI/Styles.
 
 Run with: python Tools/ui_sprites.py   (needs numpy and Pillow)
 Then run "Mirror Game/Build UI Styles" in Unity, which reads Styles/sprites.json for 9-slice borders and filtering.
@@ -97,18 +97,6 @@ def sd_polygon(x, y, pts):
     return np.where(inside, -d, d)
 
 
-def wobble(c, seed, amp, freq):
-    """Displaced sample coordinates: wavy, hand-drawn edges. Different seeds give the boiling frames."""
-    rng = np.random.default_rng(seed)
-    dx = np.zeros(c.x.shape)
-    dy = np.zeros(c.x.shape)
-    for k in (1, 2, 3):
-        f = freq * k
-        dx += amp / k * np.sin(c.y * f + rng.uniform(0, 6.28)) * np.cos(c.x * f * 0.37 + rng.uniform(0, 6.28))
-        dy += amp / k * np.sin(c.x * f + rng.uniform(0, 6.28)) * np.cos(c.y * f * 0.41 + rng.uniform(0, 6.28))
-    return c.x + dx, c.y + dy
-
-
 def fill(d):
     return d <= 0
 
@@ -120,12 +108,6 @@ def ring(d, w):
 def soft(d, blur):
     """Soft falloff outside a shape, for shadows and glows."""
     return np.clip(1 - np.maximum(d, 0) / blur, 0, 1) ** 2
-
-
-def arc_points(cx, cy, r, a0, a1, n=48):
-    """Angles in degrees, math orientation (counter-clockwise, y up), converted to image y down."""
-    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy - r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
-            for i in range(n + 1)]
 
 
 def up_arrow(c, size, width, xy=None):
@@ -158,228 +140,6 @@ def min_d(*ds):
     for d in ds[1:]:
         out = np.minimum(out, d)
     return out
-
-
-# ---------------------------------------------------------------- pixel drawing (no anti-aliasing)
-
-def px_canvas(w, h):
-    return np.zeros((h, w, 4), dtype=np.uint8)
-
-
-def px_rect(img, x0, y0, x1, y1, color):
-    img[max(y0, 0):y1, max(x0, 0):x1] = color
-
-
-def px_img(img):
-    return Image.fromarray(img, "RGBA")
-
-
-def px_art(rows, palette):
-    h, w = len(rows), max(len(r) for r in rows)
-    img = px_canvas(w, h)
-    for yy, row in enumerate(rows):
-        for xx, ch in enumerate(row):
-            if ch in palette:
-                img[yy, xx] = palette[ch]
-    return img
-
-
-def px_outline(img, color, pad=1):
-    """Adds a one-texel outline around all opaque texels (4-neighbourhood), growing the image by pad."""
-    h, w = img.shape[:2]
-    out = px_canvas(w + 2 * pad, h + 2 * pad)
-    out[pad:pad + h, pad:pad + w] = img
-    solid = out[..., 3] > 0
-    grow = solid.copy()
-    grow[1:] |= solid[:-1]
-    grow[:-1] |= solid[1:]
-    grow[:, 1:] |= solid[:, :-1]
-    grow[:, :-1] |= solid[:, 1:]
-    out[grow & ~solid] = color
-    return out
-
-
-def px_scale(img, k):
-    return np.kron(img, np.ones((k, k, 1), dtype=np.uint8))
-
-
-# ================================================================ Pixel
-
-def pixel():
-    S = "Pixel"
-    box, line, ink, yel, dim, drop = rgba("#2b2860"), rgba("#f4f4f4"), rgba("#1a1833"), rgba("#ffd23f"), rgba("#8a88b8"), rgba("#000000", 0.35)
-
-    def panel(fill_c, line_c, bw=8, bh=8, shadow=5, o=2):
-        """Box with a notched outline (the CSS box-shadow trick) and a hard drop shadow."""
-        w, h = bw + 2 * o, bh + 2 * o + shadow
-        img = px_canvas(w, h)
-        px_rect(img, o, o + shadow, o + bw, o + bh + shadow, drop)
-        px_rect(img, o, 0, o + bw, o + bh + 2 * o, line_c)
-        px_rect(img, 0, o, o + bw + 2 * o, o + bh, line_c)
-        px_rect(img, o, o, o + bw, o + bh, fill_c)
-        return img, (o + 2, o + 2 + shadow, o + 2, o + 2)
-
-    for name, f, l in (("box", box, line), ("btn", line, ink), ("btn_yel", yel, ink), ("box_yel", box, yel)):
-        img, border = panel(f, l)
-        save(S, name, px_img(img), border, point=True)
-
-    # Highlight ring (wanted button, door outline): outline plus a translucent glow, centre empty.
-    # Frame 0 yellow with glow, frame 1 white without: blinking like the CSS steps() animation.
-    for i, (col, glow) in enumerate(((yel, rgba("#ffd23f", 0.35)), (line, (0, 0, 0, 0)))):
-        g, o, b = 4, 2, 8
-        w = b + 2 * (o + g)
-        img = px_canvas(w, w)
-        px_rect(img, 0, 0, w, w, glow)
-        px_rect(img, g, g, w - g, w - g, (0, 0, 0, 0))
-        px_rect(img, g + o, g, w - g - o, w - g, col)
-        px_rect(img, g, g + o, w - g, w - g - o, col)
-        px_rect(img, g + o, g + o, w - g - o, w - g - o, (0, 0, 0, 0))
-        save(S, f"ring_{i}", px_img(img), (g + o + 1,) * 4, point=True)
-
-    # Slider blocks, 46 x 60 px each at canvas scale (20 blocks fill the 920 px track).
-    for name, on in (("block_off", False), ("block_on", True)):
-        img = px_canvas(46, 60)
-        if on:
-            px_rect(img, 0, 0, 40, 60, yel)
-            px_rect(img, 0, 52, 40, 60, rgba("#d9a514"))
-        else:
-            px_rect(img, 0, 0, 40, 60, dim)
-            px_rect(img, 4, 4, 36, 56, ink)
-        save(S, name, px_img(img), point=True)
-
-    W = (255, 255, 255, 255)
-    G = (190, 190, 205, 255)
-    icons = {
-        "arrow": ["....##......", "...###......", "..##########", ".###########", ".###########", "..##########", "...###......", "....##......"],
-        "up": ["...##...", "..####..", ".######.", "########", "..####..", "..####..", "..####.."],
-        "talk": [".##########.", "############", "##.##.##.###", "############", ".##########.", "..##........", ".#.........."],
-        "tri": ["#...", "##..", "###.", "####", "###.", "##..", "#..."],
-    }
-    for name, rows in icons.items():
-        art = px_art(rows, {"#": W})
-        if name in ("arrow", "up"):
-            art = px_outline(art, rgba("#1a1833"))
-        save(S, name, px_img(px_scale(art, 4)), point=True)
-    down = np.flipud(px_outline(px_art(icons["up"], {"#": W}), rgba("#1a1833")))
-    save(S, "down", px_img(px_scale(down, 4)), point=True)
-
-    coin = px_art(["..####..", ".#oooo#.", "#oo##oo#", "#o#oo#o#", "#o#oo#o#", "#oo##oo#", ".#oooo#.", "..####.."],
-                  {"#": rgba("#b07d10"), "o": yel})
-    save(S, "coin", px_img(px_scale(px_outline(coin, ink), 4)), point=True)
-    key = px_art([".###........", "#...#.......", "#...########", "#...#....#.#", ".###.....#.#"], {"#": yel})
-    save(S, "key", px_img(px_scale(px_outline(key, ink), 4)), point=True)
-    star = px_art(["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..##.##..", ".##...##.", ".#.....#."], {"#": yel})
-    save(S, "star", px_img(px_scale(px_outline(star, ink), 6)), point=True)
-
-    # Loader square: frame 0 lit (yellow), frame 1 dark.
-    for i, f in enumerate((yel, box)):
-        img = px_canvas(10, 10)
-        px_rect(img, 0, 0, 10, 10, line)
-        px_rect(img, 1, 1, 9, 9, f)
-        save(S, f"dot_{i}", px_img(px_scale(img, 3)), point=True)
-
-
-# ================================================================ Skizze
-
-def skizze():
-    S = "Skizze"
-    ink, paper, note, blue, red = rgba("#26221e"), rgba("#fffdf6"), rgba("#fff27a"), rgba("#cfe6ff"), rgba("#e2463b")
-    shadow = rgba("#000000", 0.16)
-
-    def paper_sheet(seed, fill_c, stroke=4.0, w=128, h=128, r=16, outline=True, sh=(5, 7)):
-        c = Canvas(w, h)
-        m0, m1 = 4, 12
-        x, y = wobble(c, seed, 1.6, 0.09)
-        d = sd_round_rect(x, y, m0, m0, w - m1, h - m1, r)
-        ds = sd_round_rect(x - sh[0], y - sh[1], m0, m0, w - m1, h - m1, r)
-        c.paint(fill(ds), shadow)
-        c.paint(fill(d), fill_c)
-        if outline:
-            xs, ys = wobble(c, seed + 7, 1.2, 0.13)
-            dl = sd_round_rect(xs, ys, m0, m0, w - m1, h - m1, r)
-            c.paint(ring(dl, stroke), ink)
-        return c.image()
-
-    for i in range(3):
-        save(S, f"paper_{i}", paper_sheet(10 + i, paper), (36, 40, 40, 36))
-    save(S, "note", paper_sheet(3, note, outline=False, r=3, sh=(6, 9)), (24, 28, 28, 24))
-    save(S, "blue", paper_sheet(4, blue, outline=False, r=3, sh=(6, 9)), (24, 28, 28, 24))
-
-    def circle(seed, w=128, stroke=4.0, fill_c=paper, red_ring=False):
-        c = Canvas(w, w)
-        x, y = wobble(c, seed, 1.8, 0.08)
-        rr = w / 2 - 10
-        if red_ring:
-            c.paint(ring(sd_circle(x, y, w / 2, w / 2, rr), stroke), red)
-            return c.image()
-        c.paint(fill(sd_circle(x - 4, y - 6, w / 2 - 2, w / 2 - 2, rr)), shadow)
-        c.paint(fill(sd_circle(x, y, w / 2 - 2, w / 2 - 2, rr)), fill_c)
-        xs, ys = wobble(c, seed + 3, 1.4, 0.12)
-        c.paint(ring(sd_circle(xs, ys, w / 2 - 2, w / 2 - 2, rr), stroke), ink)
-        return c.image()
-
-    for i in range(3):
-        save(S, f"circle_{i}", circle(20 + i))
-        save(S, f"ring_{i}", circle(30 + i, w=160, stroke=5.0, red_ring=True))
-        c = Canvas(128, 128)
-        x, y = wobble(c, 40 + i, 1.8, 0.09)
-        c.paint(ring(sd_round_rect(x, y, 8, 8, 120, 120, 18), 6.0), red)
-        save(S, f"ringrect_{i}", c.image(), (36, 36, 36, 36))
-        # scribbled slider rail
-        c = Canvas(400, 24)
-        rng = np.random.default_rng(50 + i)
-        pts = [(4 + k * 392 / 24, 12 + rng.uniform(-2.2, 2.2)) for k in range(25)]
-        c.paint(fill(sd_polyline(c.x, c.y, pts) - 2.2), ink)
-        save(S, f"rail_{i}", c.image(), (10, 0, 10, 0))
-        # loader circle
-        c = Canvas(40, 40)
-        x, y = wobble(c, 60 + i, 0.8, 0.12)
-        c.paint(ring(sd_circle(x, y, 20, 20, 14), 4.0), ink)
-        save(S, f"odot_{i}", c.image())
-
-    # tape strip, beige label, highlighter
-    c = Canvas(180, 42)
-    rng = np.random.default_rng(5)
-    jag = lambda side: [(side + rng.uniform(-4, 4), yy) for yy in np.linspace(0, 42, 8)]
-    poly = [(p[0] + 6, p[1]) for p in jag(0)] + [(p[0] - 6, p[1]) for p in reversed(jag(180))]
-    c.paint(fill(sd_polygon(c.x, c.y, poly)), rgba("#ffffff", 0.62))
-    save(S, "tape", c.image())
-
-    c = Canvas(200, 64)
-    c.paint(fill(sd_polygon(c.x, c.y, [(4, 5), (196, 0), (200, 58), (2, 64)])), rgba("#f1e3b3", 0.95))
-    save(S, "tag", c.image(), (14, 10, 14, 10))
-
-    c = Canvas(64, 36)
-    x, y = wobble(c, 8, 1.2, 0.2)
-    c.paint(fill(sd_round_rect(x, y, 3, 4, 61, 32, 10)), rgba("#ffe240", 0.85))
-    save(S, "hl", c.image(), (18, 14, 18, 14))
-
-    # ruled notebook line (tiled vertically) and red margin
-    c = Canvas(16, 60)
-    c.paint((c.y >= 57) & (c.y < 60), rgba("#a9c9ea"))
-    save(S, "lines", c.image())
-
-    # icons, drawn in ink
-    def icon(name, fn, size=128, color=ink, width=10.0, seed=70):
-        c = Canvas(size, size)
-        x, y = wobble(c, seed, 0.9, 0.15)
-        c.paint(fill(fn(c, size, width, (x, y))), color)
-        save(S, name, c.image())
-
-    icon("arrow", left_arrow)
-    icon("up", up_arrow)
-    icon("key", key_shape)
-    icon("down", lambda c, s, w, xy: up_arrow(c, s, w, (xy[0], s - xy[1])), color=red)
-
-    def check(c, s, w, xy):
-        x, y = xy
-        return sd_polyline(x, y, [(0.16 * s, 0.55 * s), (0.4 * s, 0.78 * s), (0.86 * s, 0.22 * s)]) - w / 2
-    icon("check", check, color=rgba("#2f9e44"), width=16.0)
-
-    def dots(c, s, w, xy):
-        x, y = xy
-        return min_d(*[sd_circle(x, y, s * (0.25 + 0.25 * k), s * 0.5, s * 0.07) for k in range(3)])
-    icon("dots", dots)
 
 
 # ================================================================ Holz
@@ -575,8 +335,6 @@ def holz():
 
 
 if __name__ == "__main__":
-    pixel()
-    skizze()
     holz()
     sprites = [dict(path=path, **meta) for path, meta in META.items()]
     (OUT / "sprites.json").write_text(json.dumps({"sprites": sprites}, indent=1), encoding="utf-8")

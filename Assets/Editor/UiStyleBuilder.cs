@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
-// Builds the three UI styles (Pixel, Skizze, Holz) from the prototypes in the Mockup Viewer:
+// Builds the UI style Holz (the thesis author's choice) from the prototype in the Mockup Viewer:
 // imports the generated sprites (Tools/ui_sprites.py) and sounds (Tools/ui_sounds.py), creates TMP font assets
 // from the OFL fonts, writes Data/UiStyles/<Style>.asset and adds the skin keys, decorations and new elements to Main.unity.
 // Safe to rerun: existing objects are found by name and updated.
@@ -18,14 +18,13 @@ public static class UiStyleBuilder
     const string StyleDir = "Assets/Data/UiStyles";
     const string SoundDir = "Assets/Art/UI/Sounds";
     const string Charset = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÖÜäöüßàâçéèêëîïôûùÀÉÈ„“”‚‘’–—…€°·×";
-    const float Px3 = 1f / 3f;
 
     [MenuItem("Mirror Game/Build UI Styles")]
     public static void Build()
     {
         AssetDatabase.Refresh();
         ImportSprites();
-        var styles = new[] { Pixel(), Skizze(), Holz() };
+        var styles = new[] { Holz() };
         BuildScene(styles);
         AssetDatabase.SaveAssets();
         Debug.Log("UI styles built: " + string.Join(", ", System.Array.ConvertAll(styles, s => s.displayName)));
@@ -65,13 +64,6 @@ public static class UiStyleBuilder
     }
 
     static Sprite[] One(string style, string name) => new[] { Sp(style, name) };
-    static Sprite[] Frames(string style, string name, int count = 3)
-    {
-        var frames = new Sprite[count];
-        for (int i = 0; i < count; i++)
-            frames[i] = Sp(style, $"{name}_{i}");
-        return frames;
-    }
 
     static TMP_FontAsset Font(string file)
     {
@@ -183,10 +175,8 @@ public static class UiStyleBuilder
         bool title = false, Material material = null, FontStyles style = FontStyles.Normal, float lineSpacing = 0) =>
         new UiLook { key = key, fontSize = size, textColor = color, alignment = align, titleFont = title, fontMaterial = material, fontStyle = style, lineSpacing = lineSpacing };
 
-    static UiLook Tinted(this UiLook l, Color c) { l.color = c; return l; }
     static UiLook Aspect(this UiLook l) { l.preserveAspect = true; return l; }
     static UiLook Shrink(this UiLook l) { l.shrinkToFit = true; return l; }
-    static UiLook Rot(this UiLook l, float deg) { l.rotation = deg; return l; }
     static UiLook Size(this UiLook l, float w, float h) { l.rectMode = UiRectMode.Size; l.size = new Vector2(w, h); return l; }
 
     static UiLook Rect(this UiLook l, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
@@ -220,153 +210,6 @@ public static class UiStyleBuilder
     {
         l.enter = enter; l.exit = exit; l.swap = swap; l.idle = idle; l.wantIdle = want; l.press = press; l.pulse = pulse; l.idleDuration = idleDuration;
         return l;
-    }
-
-    // ------------------------------------------------------------------ Pixel
-
-    static UiStyle Pixel()
-    {
-        const string S = "Pixel";
-        var font = Font("PressStart2P-Regular");
-        var outline = FontMaterial(font, "Outline", C("#1a1833"), 0.25f, C("#000000", 0.35f), 0.5f);
-        Color white = UnityEngine.Color.white, yel = C("#ffd23f"), ink = C("#1a1833"), dim = C("#8a88b8");
-        var box = One(S, "box");
-        var ring = new[] { Sp(S, "ring_0"), Sp(S, "ring_1") };
-        var L = TextAlignmentOptions.TopLeft;
-
-        var looks = new List<UiLook>
-        {
-            Img("Panel", box, ppu: Px3).M(UiMotion.PixelGrow, UiMotion.PixelShrink, UiMotion.PixelFlicker),
-            Txt("Prompt.Text", 27, white, L, lineSpacing: 45).Inset(54, 180, 54, 44),
-            Txt("Split.Text", 27, white, L, lineSpacing: 45).Rect(new Vector2(0, 1), Vector2.one, new Vector2(54, -200), new Vector2(-54, -40)),
-            Txt("Split.Shares", 30, yel),
-            Img("Button", One(S, "btn"), ppu: Px3).Size(340, 111).M(UiMotion.PixelPop, press: UiMotion.PixelPress),
-            Txt("Button.Text", 24, ink).Inset(0, 15, 0, 0),
-            Img("Panel.Speaker", One(S, "btn_yel"), ppu: 0.25f).Size(250, 64),
-            Txt("Panel.Speaker.Text", 18, ink).Inset(0, 12, 0, 0),
-            Img("Loader.Dot", new[] { Sp(S, "dot_0"), Sp(S, "dot_1"), Sp(S, "dot_1") }, Image.Type.Simple, fps: 3.33f),
-
-            Img("Talk", box, ppu: Px3).Size(460, 115).M(UiMotion.PixelPop, UiMotion.PixelOut, press: UiMotion.PixelPress),
-            Txt("Talk.Text", 28, white).Inset(100, 15, 24, 0),
-            Img("Talk.Icon", One(S, "talk"), Image.Type.Simple).Tinted(yel).Aspect().AtLeft(34, 56, 33, 7).M(idle: UiMotion.Bob, idleDuration: 0.6f),
-
-            Img("Instr", box, ppu: Px3).M(UiMotion.PixelPop, UiMotion.PixelOut, pulse: UiMotion.PixelPop),
-            Txt("Instr.Text", 30, white, TextAlignmentOptions.MidlineLeft, lineSpacing: 30),
-            Txt("Instr.Count", 30, yel).M(pulse: UiMotion.PixelBump),
-            Img("Instr.Tri", One(S, "tri"), Image.Type.Simple).Tinted(yel).Aspect().AtLeft(22, 16, 28, 7).M(idle: UiMotion.Blink),
-
-            Img("Arrow", box, ppu: Px3).Size(140, 155).M(UiMotion.PixelPop, UiMotion.PixelOut, press: UiMotion.PixelPress),
-            Img("Arrow.Icon", One(S, "arrow"), Image.Type.Simple).Tinted(yel).Aspect().Inset(28, 43, 28, 28).M(want: UiMotion.Bob),
-            Img("Arrow.Want", ring, ppu: Px3, fps: 4).Inset(-12, 3, -12, -12),
-            Img("Jump", box, ppu: Px3).Size(360, 115).M(UiMotion.PixelPop, UiMotion.PixelOut, press: UiMotion.PixelPress),
-            Txt("Jump.Text", 26, white).Inset(90, 15, 24, 0),
-            Img("Jump.Icon", One(S, "up"), Image.Type.Simple).Tinted(yel).Aspect().AtLeft(36, 40, 40, 7).M(want: UiMotion.Bob),
-            Img("Jump.Want", ring, ppu: Px3, fps: 4).Inset(-12, 3, -12, -12),
-
-            Img("Step", box, ppu: Px3).Size(110, 125).M(press: UiMotion.PixelPress),
-            Txt("Step.Text", 40, yel).Inset(0, 15, 0, 0),
-            Img("Track", One(S, "block_off"), Image.Type.Tiled).Rect(new Vector2(0, 0.25f), new Vector2(1, 0.75f), Vector2.zero, Vector2.zero),
-            new UiLook { key = "FillArea" }.Rect(new Vector2(0, 0.25f), new Vector2(1, 0.75f), Vector2.zero, Vector2.zero),
-            Img("Fill", One(S, "block_on"), Image.Type.Tiled).Offsets(Vector2.zero, Vector2.zero),
-            Tint("Handle", UnityEngine.Color.clear),
-
-            Img("Balance", box, ppu: Px3).Size(330, 118).M(UiMotion.PixelPop, pulse: UiMotion.PixelFlicker),
-            Img("Balance.Icon", One(S, "coin"), Image.Type.Simple).Aspect().AtLeft(22, 56, 56, 7).M(idle: UiMotion.Spin),
-            Txt("Balance.Caption", 16, dim, TextAlignmentOptions.BottomLeft).Rect(new Vector2(0, 0.5f), Vector2.one, new Vector2(96, 10), new Vector2(-16, -14)),
-            Txt("Balance.Value", 28, yel, TextAlignmentOptions.TopLeft).Rect(Vector2.zero, new Vector2(1, 0.5f), new Vector2(96, 18), new Vector2(-16, -2)),
-            Txt("Balance.Gain", 30, yel, TextAlignmentOptions.Right, material: outline).M(UiMotion.PixelRise),
-            Img("Round", box, ppu: Px3).Size(330, 88).M(UiMotion.PixelPop, pulse: UiMotion.PixelPop),
-            Txt("Round.Text", 20, yel).Inset(0, 15, 0, 0),
-
-            Tint("Done", UnityEngine.Color.clear).M(exit: UiMotion.PixelOut),
-            Img("Done.Icon", One(S, "star"), Image.Type.Simple).Aspect().M(UiMotion.PixelPop, idle: UiMotion.Tilt),
-            Txt("Done.Text", 64, yel, material: outline).M(UiMotion.PixelPop),
-
-            Img("Door.Outline", ring, ppu: 1f / 20, fps: 3.33f).Inset(-80, -80, -80, -80).M(UiMotion.PixelPop),
-            Img("Door.Tag", One(S, "btn_yel"), ppu: 1f / 12).Size(1000, 300).M(UiMotion.PixelPop),
-            Txt("Door.Text", 100, ink).Inset(50, 56, 50, 0).Shrink(),
-            Img("Door.Pointer", One(S, "down"), Image.Type.Simple).Tinted(yel).Aspect().AboveTop(160, 160, 30).M(idle: UiMotion.Bob),
-            Img("Nav", box, ppu: Px3).Size(140, 155).M(UiMotion.PixelPop, UiMotion.PixelOut, press: UiMotion.PixelPress),
-            Img("Nav.Icon", One(S, "up"), Image.Type.Simple).Tinted(yel).Aspect().Inset(28, 43, 28, 28).M(idle: UiMotion.Bob),
-            Img("Inventory", box, ppu: Px3).Size(140, 155).M(UiMotion.PixelPop, UiMotion.PixelOut),
-            Img("Inventory.Key", One(S, "key"), Image.Type.Simple).Aspect().Inset(22, 43, 22, 28).M(UiMotion.PixelPop),
-        };
-        return SaveStyle(S, font, font, 45, looks);
-    }
-
-    // ------------------------------------------------------------------ Skizze
-
-    static UiStyle Skizze()
-    {
-        const string S = "Skizze";
-        var font = Font("PatrickHand-Regular");
-        Color ink = C("#26221e"), red = C("#e2463b");
-        var paper = Frames(S, "paper");
-        var circle = Frames(S, "circle");
-        const float boil = 8.3f;
-        var L = TextAlignmentOptions.TopLeft;
-
-        var looks = new List<UiLook>
-        {
-            Img("Panel", paper, fps: boil).Rot(-0.5f).M(UiMotion.PaperIn, UiMotion.PaperOut, UiMotion.Shuffle),
-            Img("Panel.Lines", One(S, "lines"), Image.Type.Tiled).Inset(10, 16, 16, 34),
-            Tint("Panel.Margin", C("#e2463b", 0.6f)).Rect(Vector2.zero, new Vector2(0, 1), new Vector2(96, 16), new Vector2(99, -8)),
-            Img("Panel.Tape", One(S, "tape"), Image.Type.Simple).AboveTop(180, 42, -22).Rot(-2),
-            Txt("Prompt.Text", 44, ink, L, lineSpacing: -4).Inset(130, 180, 60, 36),
-            Txt("Split.Text", 44, ink, L, lineSpacing: -4).Rect(new Vector2(0, 1), Vector2.one, new Vector2(130, -200), new Vector2(-60, -34)),
-            Txt("Split.Shares", 50, ink),
-            Img("Button", paper, fps: boil).Size(320, 104).M(UiMotion.PopIn, press: UiMotion.Squish),
-            Txt("Button.Text", 50, ink).Inset(0, 6, 8, 0),
-            Img("Button.Hl", One(S, "hl")).Inset(70, 24, 78, 50),
-            Img("Panel.Speaker", One(S, "tag")).Size(230, 62).Rot(-3),
-            Txt("Panel.Speaker.Text", 36, red),
-            Img("Loader.Dot", Frames(S, "odot"), Image.Type.Simple, fps: boil).M(idle: UiMotion.Hop, idleDuration: 0.9f),
-
-            Img("Talk", paper, fps: boil).Size(460, 116).M(UiMotion.PopIn, UiMotion.PopOut, press: UiMotion.Squish, idle: UiMotion.Wob),
-            Txt("Talk.Text", 56, ink).Inset(96, 10, 30, 0),
-            Img("Talk.Icon", One(S, "dots"), Image.Type.Simple).Tinted(ink).Aspect().AtLeft(40, 60, 60, 4),
-
-            Img("Instr", One(S, "note")).Rot(-1.5f).M(UiMotion.Slap, UiMotion.Tear, pulse: UiMotion.Slap),
-            Txt("Instr.Text", 56, ink, TextAlignmentOptions.MidlineLeft),
-            Txt("Instr.Count", 46, ink).M(pulse: UiMotion.InkBump),
-            Img("Instr.Tape", One(S, "tape"), Image.Type.Simple).AboveTop(170, 42, -22).Rot(3),
-
-            Img("Arrow", circle, Image.Type.Simple, fps: boil).Size(156, 156).M(UiMotion.PopIn, UiMotion.PopOut, press: UiMotion.Squish),
-            Img("Arrow.Icon", One(S, "arrow"), Image.Type.Simple).Tinted(ink).Aspect().Inset(28, 32, 32, 28).M(want: UiMotion.Wiggle),
-            Img("Arrow.Want", Frames(S, "ring"), Image.Type.Simple, fps: boil).Inset(-26, -26, -26, -26),
-            Img("Jump", paper, fps: boil).Size(340, 110).M(UiMotion.PopIn, UiMotion.PopOut, press: UiMotion.Squish),
-            Txt("Jump.Text", 54, ink).Inset(84, 8, 24, 0),
-            Img("Jump.Icon", One(S, "up"), Image.Type.Simple).Tinted(ink).Aspect().AtLeft(30, 58, 58, 4).M(want: UiMotion.Wiggle),
-            Img("Jump.Want", Frames(S, "ringrect"), fps: boil).Inset(-22, -18, -16, -18),
-
-            Img("Step", circle, Image.Type.Simple, fps: boil).Size(104, 104).M(press: UiMotion.Squish),
-            Txt("Step.Text", 64, ink).Inset(0, 8, 0, 0),
-            Img("Track", Frames(S, "rail"), fps: boil).Rect(new Vector2(0, 0.42f), new Vector2(1, 0.58f), Vector2.zero, Vector2.zero),
-            new UiLook { key = "FillArea" }.Rect(new Vector2(0, 0.36f), new Vector2(1, 0.64f), Vector2.zero, Vector2.zero),
-            Img("Fill", One(S, "hl")).Offsets(Vector2.zero, Vector2.zero),
-            Img("Handle", circle, Image.Type.Simple, fps: boil).Offsets(new Vector2(-40, 18), new Vector2(40, -18)),
-
-            Img("Balance", One(S, "blue")).Size(250, 140).Rot(2.5f).M(UiMotion.PopIn, pulse: UiMotion.InkBump),
-            Txt("Balance.Caption", 28, ink).Rect(new Vector2(0, 0.55f), Vector2.one, new Vector2(10, 0), new Vector2(-14, -12)),
-            Txt("Balance.Value", 56, ink).Rect(Vector2.zero, new Vector2(1, 0.62f), new Vector2(10, 18), new Vector2(-14, 0)),
-            Txt("Balance.Gain", 54, red, TextAlignmentOptions.Right).M(UiMotion.InkRise),
-            Img("Round", One(S, "tag")).Size(250, 70).Rot(-2).M(UiMotion.Slap, pulse: UiMotion.Slap),
-            Txt("Round.Text", 40, ink),
-
-            Img("Done", paper, fps: boil).Rot(-2).M(UiMotion.PopIn, UiMotion.PopOut),
-            Img("Done.Icon", One(S, "check"), Image.Type.Simple).Aspect().M(UiMotion.PopIn),
-            Txt("Done.Text", 86, ink),
-
-            Img("Door.Outline", Frames(S, "ringrect"), ppu: 0.2f, fps: boil).Inset(-70, -70, -70, -70).M(UiMotion.PopIn),
-            Img("Door.Tag", paper, ppu: 0.25f, fps: boil).Size(900, 330).M(UiMotion.PopIn),
-            Txt("Door.Text", 200, ink).Inset(50, 30, 90, 0).Shrink(),
-            Img("Door.Pointer", One(S, "down"), Image.Type.Simple).Tinted(red).Aspect().AboveTop(240, 240, 20).M(idle: UiMotion.Hop),
-            Img("Nav", circle, Image.Type.Simple, fps: boil).Size(156, 156).M(UiMotion.PopIn, UiMotion.PopOut, press: UiMotion.Squish),
-            Img("Nav.Icon", One(S, "up"), Image.Type.Simple).Tinted(ink).Aspect().Inset(32, 32, 32, 32).M(idle: UiMotion.Hop),
-            Img("Inventory", circle, Image.Type.Simple, fps: boil).Size(156, 156).M(UiMotion.PopIn, UiMotion.PopOut),
-            Img("Inventory.Key", One(S, "key"), Image.Type.Simple).Tinted(ink).Aspect().Inset(26, 26, 26, 26).M(UiMotion.PopIn),
-        };
-        return SaveStyle(S, font, font, 42, looks);
     }
 
     // ------------------------------------------------------------------ Holz
@@ -454,9 +297,8 @@ public static class UiStyleBuilder
         // style manager on the canvas
         var uiStyles = GetOrAdd<UiStyles>(ui.gameObject);
         Set(uiStyles, "styles", styles);
-        // Holz, the thesis author's favourite (2026-10-31).
         var startSo = new SerializedObject(uiStyles);
-        startSo.FindProperty("startIndex").intValue = 2;
+        startSo.FindProperty("startIndex").intValue = 0;
         startSo.ApplyModifiedPropertiesWithoutUndo();
         var source = GetOrAdd<AudioSource>(ui.gameObject);
         source.playOnAwake = false;
@@ -658,32 +500,13 @@ public static class UiStyleBuilder
         done.gameObject.SetActive(false);
         Set(Object.FindFirstObjectByType<TutorialController>(FindObjectsInactive.Include), "stepDone", stepDone);
 
-        // debug switcher "UI", a copy of the room switcher
-        var uiSwitcher = ui.Find("DebugUiSwitcher");
-        if (uiSwitcher == null)
-        {
-            var roomSwitcher = ui.Find("DebugRoomSwitcher");
-            uiSwitcher = Object.Instantiate(roomSwitcher.gameObject, ui).transform;
-            uiSwitcher.name = "DebugUiSwitcher";
-            uiSwitcher.SetSiblingIndex(roomSwitcher.GetSiblingIndex() + 1);
-            Object.DestroyImmediate(uiSwitcher.GetComponent<DebugRoomSwitcher>());
-        }
-        var switcher = GetOrAdd<DebugUiSwitcher>(uiSwitcher.gameObject);
-        var toggle = uiSwitcher.Find("Toggle");
-        toggle.GetComponentInChildren<TMP_Text>().text = "UI";
-        Set(switcher, "styles", uiStyles);
-        Set(switcher, "toggleButton", toggle.GetComponent<Button>());
-        Set(switcher, "panel", uiSwitcher.Find("Panel").gameObject);
-        Set(switcher, "grid", uiSwitcher.Find("Panel"));
-        Set(switcher, "template", uiSwitcher.Find("ButtonTemplate").GetComponent<Button>());
-        uiSwitcher.gameObject.SetActive(false);
+        // The room and UI switchers are gone since Holz is final (2026-12-18).
+        foreach (var name in new[] { "DebugUiSwitcher", "DebugRoomSwitcher" })
+            if (ui.Find(name) != null)
+                Object.DestroyImmediate(ui.Find(name).gameObject);
 
         LayoutDebug(ui);
         BuildOrientationOverlay(ui);
-
-        var flow = Object.FindFirstObjectByType<GameFlow>(FindObjectsInactive.Include);
-        Set(flow, "uiSwitcher", switcher);
-        Set(flow, "uiStyles", uiStyles);
 
         // door: the whole door is the button, with an outline and a tag
         var hit = door.Find("Button");
@@ -839,7 +662,7 @@ public static class UiStyleBuilder
     }
 
     // Debug tools as one column in the top-right corner, clear of the game buttons: the overlay card (state, parameters)
-    // below the balance slot, then one row per switcher (Avatar, Raum, UI) showing its current value; a row opens
+    // below the balance slot, then the switcher row (Avatar) showing its current value; a row opens
     // its panel to the left, with titled button groups (DebugPanels.Section).
     static void LayoutDebug(Transform ui)
     {
@@ -870,7 +693,7 @@ public static class UiStyleBuilder
         label.rectTransform.offsetMin = new Vector2(16, 8);
         label.rectTransform.offsetMax = new Vector2(-12, -8);
 
-        string[] switchers = { "DebugAvatarSwitcher", "DebugRoomSwitcher", "DebugUiSwitcher" };
+        string[] switchers = { "DebugAvatarSwitcher" };
         for (int i = 0; i < switchers.Length; i++)
         {
             var root = ui.Find(switchers[i]);

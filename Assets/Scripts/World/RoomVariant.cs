@@ -4,7 +4,7 @@ using UnityEngine;
 // (furniture under Room1/Room2, door model under the door hinge). Only one variant is active at a time.
 public class RoomVariant : MonoBehaviour
 {
-    [Tooltip("Short name, shown in the debug room switcher and used by the URL parameter 'room'.")]
+    [Tooltip("Short name.")]
     [SerializeField] string displayName;
     [Tooltip("Empty = keep the scene's original material.")]
     [SerializeField] Material floor, wall, ceiling, door;

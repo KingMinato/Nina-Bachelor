@@ -92,7 +92,7 @@ public static class RoomBuilder
         Box("Bit2", key, new Vector3(0.03f, -0.095f, 0f), new Vector3(0.04f, 0.025f, 0.02f), gold, local: true);
 
         // Room 3: lever plate on the +x wall, levers numbered left to right only by their order.
-        float plateX = R3.x + Half, pivotY = 0.95f;
+        float plateX = R3.x + Half, pivotY = 1.35f; // in view of tall avatars too (0.95 sat at the bottom edge of the screen)
         Box("LeverPlate", room3, new Vector3(plateX - 0.02f, pivotY, R3.z), new Vector3(0.04f, 0.55f, 1.3f), iron);
         var levers = new Lever[3];
         for (int i = 0; i < 3; i++)

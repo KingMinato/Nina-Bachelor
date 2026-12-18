@@ -13,11 +13,11 @@ public static class LightingBuilder
     static readonly Vector3[] Centres = { Vector3.zero, new Vector3(6.2f, 0, 0), new Vector3(6.2f, 0, -6.2f), new Vector3(0, 0, -6.2f) };
 
     // Ceiling panel brightness and colour per room, the rooms' moods.
-    // Room 3 stays the dimmest, but bright enough to read the charcoal hints on its walls.
-    static readonly float[] Panel = { 30f, 18f, 15f, 19f };
+    // Room 3 was dim and cool, which made it look grey and dead (developer, 2026-12-18): now as calm as Room 4.
+    static readonly float[] Panel = { 30f, 18f, 19f, 19f };
     static readonly Color[] PanelColour =
     {
-        new Color(1f, 0.95f, 0.88f), new Color(1f, 0.85f, 0.66f), new Color(0.9f, 0.93f, 1f), new Color(1f, 0.9f, 0.78f),
+        new Color(1f, 0.95f, 0.88f), new Color(1f, 0.85f, 0.66f), new Color(1f, 0.92f, 0.82f), new Color(1f, 0.9f, 0.78f),
     };
     static readonly Color Warm = new Color(1f, 0.78f, 0.52f);
 
@@ -51,11 +51,12 @@ public static class LightingBuilder
         {
             var group = new GameObject("Room" + (i + 1)).transform;
             group.SetParent(root, false);
+            var probes = new System.Collections.Generic.List<Vector3>();
             // Lamps are prefab instances (one light each, even when the model has several meshes).
             foreach (var t in world.Find("Room" + (i + 1)).GetComponentsInChildren<Transform>())
                 if (PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) && IsLamp(t.name))
-                    LightFor(t, group, i);
-            Probes(group, Centres[i]);
+                    LightFor(t, group, i, probes);
+            Probes(group, Centres[i], probes);
         }
 
         foreach (var name in new[] { "Room1", "Room2", "Room3", "Room4", "Doors" })
@@ -91,13 +92,21 @@ public static class LightingBuilder
 
     // Every lamp in the furnishing gets its light: ceiling panel = soft area light, pendant and table lamps = warm
     // point lights in the shade, the Room 3 desk lamp = a spot onto the table.
-    static void LightFor(Transform fixture, Transform parent, int room)
+    static void LightFor(Transform fixture, Transform parent, int room, System.Collections.Generic.List<Vector3> probes)
     {
         var renderers = fixture.GetComponentsInChildren<Renderer>();
         var b = renderers[0].bounds;
         foreach (var r in renderers)
             b.Encapsulate(r.bounds);
         string n = fixture.name;
+        // Extra probes around table and pendant lamps: the room grid (1.65 m apart) misses their small pool of light,
+        // so the table under a lamp stayed dark.
+        if (!n.Contains("Light_07"))
+            foreach (float dx in new[] { -0.45f, 0.45f })
+                foreach (float dz in new[] { -0.45f, 0.45f })
+                    foreach (float y in new[] { b.min.y - 0.6f, b.min.y + 0.05f })
+                        if (y > 0.1f)
+                            probes.Add(new Vector3(b.center.x + dx, y, b.center.z + dz));
         var down = Quaternion.Euler(90f, 0f, 0f);
         if (n.Contains("Light_07"))
         {
@@ -136,11 +145,10 @@ public static class LightingBuilder
     }
 
     // A probe grid filling the room, for everything not lightmapped (avatar, NPC, doors, furniture).
-    static void Probes(Transform parent, Vector3 centre)
+    static void Probes(Transform parent, Vector3 centre, System.Collections.Generic.List<Vector3> positions)
     {
         var group = new GameObject("Probes").AddComponent<LightProbeGroup>();
         group.transform.SetParent(parent, false);
-        var positions = new System.Collections.Generic.List<Vector3>();
         foreach (float x in new[] { -2.5f, -0.85f, 0.85f, 2.5f })
             foreach (float z in new[] { -2.5f, -0.85f, 0.85f, 2.5f })
                 foreach (float y in new[] { 0.3f, 1.3f, 2.5f })

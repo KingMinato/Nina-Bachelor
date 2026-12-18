@@ -57,6 +57,9 @@ public class MirrorWorld : MonoBehaviour
         // Container with identity local pose, so its children are placed in this mirror world's frame.
         roomCopy = new GameObject(room.name + " (Mirror)");
         roomCopy.transform.SetParent(transform, false);
+        // The side walls reach past the mirror plane into the corners, so their reflection lies exactly on the real
+        // walls there and z-fought. 0.1 % larger along the plane puts it 3 mm behind them (unseen, the frame hides the edge).
+        roomCopy.transform.localScale = new Vector3(1.001f, 1.001f, 1f);
         AdaptMirrors(Copy(room));
         synced.Clear();
         foreach (var part in sharedParts)

@@ -7,10 +7,18 @@
   "round4NpcKeeps": 75,
   "turnAngle": 90,
   "species": [
-    "humanC_big",
-    "humanC_small",
+    "humanWhite_big",
+    "humanTan_big",
+    "humanBrown_big",
+    "humanWhite_small",
+    "humanTan_small",
+    "humanBrown_small",
     "goblin_big",
-    "goblin_small"
+    "darkelf_big",
+    "tiefling_big",
+    "goblin_small",
+    "darkelf_small",
+    "tiefling_small"
   ],
   "submitTimeoutSeconds": 5,
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbxSzp_JSOD9seyMz0s4_OTsAFD7WxqrvOFcRndbEbzNJ9SjKMJgF96rdgxavEkB4VI/exec",

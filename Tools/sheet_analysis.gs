@@ -16,14 +16,20 @@
  */
 
 // Game parameters, keep in sync with config.json.
-// "species": s = 1-4, ids are <race>_<size> (size study, 2026-11-13).
-const SPECIES = ["humanC_big", "humanC_small", "goblin_big", "goblin_small"];
-const RACE_NAMES = { humanC: "Mensch", humanI: "Mensch (I)", goblin: "Goblin", robot: "Roboter", skeleton: "Skelett",
-  slime: "Blob", mushroom: "Pilz" };
+// "species": s = 1-12, ids are <type>_<size> (2026-12-18). Type = skin tone of the human or the non-human race;
+// race (the factor of the 2 x 2 design) = Mensch / Nicht-Mensch, derived from the type.
+const SPECIES = ["humanWhite_big", "humanTan_big", "humanBrown_big", "humanWhite_small", "humanTan_small", "humanBrown_small",
+  "goblin_big", "darkelf_big", "tiefling_big", "goblin_small", "darkelf_small", "tiefling_small"];
+const TYPE_NAMES = { humanWhite: "Mensch weiß", humanTan: "Mensch hellbraun", humanBrown: "Mensch braun",
+  goblin: "Ork (Goblin)", darkelf: "Dunkelelf", tiefling: "Tiefling" };
+const RACE_NAMES = { human: "Mensch", nonhuman: "Nicht-Mensch" };
 const SIZE_NAMES = { big: "groß", small: "klein" };
-const raceOf = s => (SPECIES[s - 1] || "?").split("_")[0];
+const typeOf = s => (SPECIES[s - 1] || "?").split("_")[0];
+const raceOf = s => (SPECIES[s - 1] ? (typeOf(s).startsWith("human") ? "human" : "nonhuman") : "?");
 const sizeOf = s => (SPECIES[s - 1] || "").split("_")[1] || "?";
-const RACES = SPECIES.map((id, i) => raceOf(i + 1)).filter((r, i, a) => a.indexOf(r) === i);
+const RACES = ["human", "nonhuman"];
+const TYPES = SPECIES.map((id, i) => typeOf(i + 1)).filter((t, i, a) => a.indexOf(t) === i);
+const typesOf = race => TYPES.filter(t => (t.startsWith("human") ? "human" : "nonhuman") === race);
 const SIZES = ["big", "small"];
 const MONEY = 100;          // moneyPerRound
 const NPC_ACCEPT_MAX = 85;  // npcAcceptMaxPlayerKeeps: the NPC accepts if the player keeps at most this
@@ -102,7 +108,7 @@ function readRuns(sheet) {
     const g = String(get("g")).trim().toLowerCase();
     runs.push({
       time: get("timestamp"), pid, g, ag: String(get("ag")), s,
-      species: SPECIES[s - 1] || "?", race: raceOf(s), size: sizeOf(s),
+      species: SPECIES[s - 1] || "?", type: typeOf(s), race: raceOf(s), size: sizeOf(s),
       gender: g === "m" ? "m" : g === "w" ? "w" : "andere",
       dev: String(get("dev")),
       keep1, keep3, acc2, acc4,
@@ -120,10 +126,10 @@ function readRuns(sheet) {
 
 function writeClean(sh, runs) {
   const header = ["Teilnehmer-ID (pid)", "Datum", "Geschlecht Umfrage (g)", "Avatar-Geschlecht (ag)", "Bedingung-Nr (s)", "Bedingung",
-    "Rasse", "Größe", "Gerät", "R1 behalten", "R1 Angebot", "R1 vom Gegenüber angenommen", "R2 angenommen (Angebot 50)",
+    "Rasse", "Avatar-Typ", "Größe", "Gerät", "R1 behalten", "R1 Angebot", "R1 vom Gegenüber angenommen", "R2 angenommen (Angebot 50)",
     "R3 behalten", "R3 Angebot", "R3 vom Gegenüber angenommen", "R4 angenommen (Angebot 25)", "Ø Angebot R1+R3",
     "R1 Zeit (s)", "R2 Zeit (s)", "R3 Zeit (s)", "R4 Zeit (s)", "Endkontostand (Münzen)", "Spieldauer (min)", "Version", "Sprache"];
-  const rows = runs.map(r => [r.pid, r.time, r.g, r.ag, r.s, r.species, raceName(r.race), SIZE_NAMES[r.size] || r.size, r.dev, r.keep1, r.offer1, r.npc1, r.acc2,
+  const rows = runs.map(r => [r.pid, r.time, r.g, r.ag, r.s, r.species, raceName(r.race), typeName(r.type), SIZE_NAMES[r.size] || r.size, r.dev, r.keep1, r.offer1, r.npc1, r.acc2,
     r.keep3, r.offer3, r.npc3, r.acc4, r.offerMean, ...r.times, r.bal, r.dur, r.ver, r.lang]);
   sh.clear();
   sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight("bold").setBackground(COLOR_HEADER).setWrap(true);
@@ -131,9 +137,9 @@ function writeClean(sh, runs) {
   if (rows.length) {
     sh.getRange(2, 1, rows.length, header.length).setValues(rows);
     sh.getRange(2, 2, rows.length, 1).setNumberFormat("dd.MM.yyyy HH:mm");
-    sh.getRange(2, 18, rows.length, 1).setNumberFormat("0.0");
-    sh.getRange(2, 19, rows.length, 4).setNumberFormat("0.00");
-    sh.getRange(2, 24, rows.length, 1).setNumberFormat("0.0");
+    sh.getRange(2, 19, rows.length, 1).setNumberFormat("0.0");
+    sh.getRange(2, 20, rows.length, 4).setNumberFormat("0.00");
+    sh.getRange(2, 25, rows.length, 1).setNumberFormat("0.0");
   }
   sh.setRowHeight(1, 48);
   sh.setColumnWidth(1, 180);
@@ -143,7 +149,8 @@ function writeClean(sh, runs) {
 // ------------------------------------------------------------ overview sheet
 
 const raceName = r => RACE_NAMES[r] || r;
-const speciesName = s => (SPECIES[s - 1] ? raceName(raceOf(s)) + ", " + (SIZE_NAMES[sizeOf(s)] || sizeOf(s)) : "?");
+const typeName = t => TYPE_NAMES[t] || t;
+const speciesName = s => (SPECIES[s - 1] ? typeName(typeOf(s)) + ", " + (SIZE_NAMES[sizeOf(s)] || sizeOf(s)) : "?");
 const genderName = g => (g === "m" ? "männlich" : g === "w" ? "weiblich" : "andere / keine Angabe");
 
 // Red (0) over yellow to green (1).
@@ -197,6 +204,7 @@ function writeOverview(sh, rawName, data) {
   });
   SIZES.forEach(size => summary("Alle " + SIZE_NAMES[size] + "en", "zusammen", runs.filter(r => r.size === size), true));
   RACES.forEach(race => summary(raceName(race) + " (beide Größen)", "zusammen", runs.filter(r => r.race === race), true));
+  TYPES.forEach(type => summary(typeName(type) + " (beide Größen)", "zusammen", runs.filter(r => r.type === type), true));
   summary("Alle", "männlich", runs.filter(r => r.ag === "m"));
   summary("", "weiblich", runs.filter(r => r.ag === "w"));
   summary("", "zusammen", runs, true);
@@ -262,6 +270,7 @@ function writeAnalysis(sh, rawName, data, comma) {
   SPECIES.forEach((id, i) => groups.push([(i + 1) + " – " + speciesName(i + 1), "Bedingung (s)", r => r.s === i + 1]));
   SIZES.forEach(size => groups.push([SIZE_NAMES[size], "Größe des Avatars", r => r.size === size]));
   RACES.forEach(race => groups.push([raceName(race), "Rasse des Avatars", r => r.race === race]));
+  TYPES.forEach(type => groups.push([typeName(type), "Avatar-Typ (Hautfarbe / Rasse)", r => r.type === type]));
   groups.push(["m – männlich", "Avatar-Geschlecht (ag)", r => r.ag === "m"]);
   groups.push(["w – weiblich", "Avatar-Geschlecht (ag)", r => r.ag === "w"]);
   groups.push(["männlich", "Geschlecht laut Umfrage A (g)", r => r.gender === "m"]);
@@ -372,11 +381,13 @@ function writeAnalysis(sh, rawName, data, comma) {
     [["Größe", a.cols], ["Rasse", a.rows], ["Größe × Rasse (Interaktion)", a.inter]].forEach(([effect, e]) =>
       w.row([label, "ANOVA: " + effect].concat(e && isFinite(e.p)
         ? ["F(1, " + a.df2 + ") = " + dec(e.F, 2), p(e.p), "partielles η² = " + dec(e.eta2, 2).replace(/^(-?)0/, "$1"), ""]
-        : none("jede der 4 Bedingungen braucht Daten, insgesamt mehr als 4 Personen, und Streuung"))));
+        : none("jede der 4 Zellen (Größe × Rasse) braucht Daten, insgesamt mehr als 4 Personen, und Streuung"))));
   });
   w.blank();
   compare("Größe", SIZES.map(size => [SIZE_NAMES[size], runs.filter(r => r.size === size)]));
   compare("Rasse", RACES.map(race => [raceName(race), runs.filter(r => r.race === race)]));
+  compare("Hautfarbe (nur Menschen)", typesOf("human").map(t => [typeName(t), runs.filter(r => r.type === t)]));
+  compare("Rasse (nur Nicht-Menschen)", typesOf("nonhuman").map(t => [typeName(t), runs.filter(r => r.type === t)]));
   compare("Bedingung", SPECIES.map((id, i) => [(i + 1) + " " + speciesName(i + 1), runs.filter(r => r.s === i + 1)]));
   compare("Avatar-Geschlecht", [["m", runs.filter(r => r.ag === "m")], ["w", runs.filter(r => r.ag === "w")]]);
   compare("Geschlecht laut Umfrage A", [["männlich", runs.filter(r => r.gender === "m")], ["weiblich", runs.filter(r => r.gender === "w")]]);
@@ -405,7 +416,7 @@ const LEGEND = [
   ["pid", "Teilnehmer-ID: ResponseID aus Umfrage A. Verbindet Umfrage A, Spiel und Umfrage B. Beginnt sie mit „test-“, wurde das Spiel ohne Umfrage gestartet."],
   ["g", "Geschlecht laut Umfrage A, unverändert: m = männlich, w = weiblich, alles andere (z. B. x oder leer) = andere Antwort oder keine Angabe."],
   ["ag", "Geschlecht des Avatars im Spiegel: m oder w. Bei g = m bzw. w gleich g, sonst zufällig 50:50."],
-  ["s", "Bedingung 1–4 (Rasse und Größe des Avatars), von Qualtrics gleichmäßig zugeteilt: " + SPECIES.map((id, i) => (i + 1) + " = " + speciesName(i + 1)).join(", ") +
+  ["s", "Bedingung 1–12 (Avatar-Typ und Größe; Rasse = Mensch / Nicht-Mensch), von Qualtrics gleichmäßig zugeteilt: " + SPECIES.map((id, i) => (i + 1) + " = " + speciesName(i + 1)).join(", ") +
     ". Groß: Augenhöhe einen Kopf (0,25 m) über der des Gegenübers, klein: einen Kopf darunter."],
   ["r1", "Runde 1: Betrag (0–100 Münzen in 5er-Schritten), den die Person von 100 Münzen selbst behält. Das Gegenüber nimmt an, wenn er höchstens " + NPC_ACCEPT_MAX + " Münzen beträgt, sonst erhalten beide 0 Münzen."],
   ["r2", "Runde 2: Das Gegenüber bietet " + R2_OFFER + " von 100 Münzen an. 1 = angenommen, 0 = abgelehnt (beide erhalten 0 Münzen)."],

@@ -62,14 +62,14 @@ public class UrlParamsTests
     }
 
     [TestCase("1", 1)]
-    [TestCase("4", 4)]
+    [TestCase("12", 12)]
     public void ValidSpecies_IsUsed(string s, int expected)
     {
         Assert.AreEqual(expected, Parse($"?pid=x&s={s}").Species);
     }
 
     [TestCase("?pid=x&s=0")]
-    [TestCase("?pid=x&s=5")]
+    [TestCase("?pid=x&s=13")]
     [TestCase("?pid=x&s=abc")]
     [TestCase("?pid=x")]
     public void InvalidSpecies_IsRandomInRange(string query)

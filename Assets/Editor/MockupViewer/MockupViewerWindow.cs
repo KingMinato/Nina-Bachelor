@@ -25,7 +25,7 @@ namespace MirrorGame.Editor
     public const string Root = "Assets/_Mockups";
     private const string Pref = "MirrorGame.MockupViewer.";
     // Avatar shown next to a prefab mockup for size; "" = none.
-    public const string DefaultReference = "Assets/Prefabs/Avatars/Avatar_humanC_m.prefab";
+    public const string DefaultReference = "Assets/Prefabs/NPC.prefab"; // human, eyes at 1.67 m
     private const string ReferenceFolder = "Assets/Prefabs/Avatars";
     private static string ReferencePath
     {
@@ -671,7 +671,7 @@ namespace MirrorGame.Editor
         else _loop = EditorGUILayout.Slider("Loop (s)", _loop, 0.5f, 10f);
         if (EditorGUI.EndChangeCheck()) ClearThumbs();
         SetVolume(EditorGUILayout.Slider("Volume", Volume * 100f, 0f, 100f) / 100f);
-        var refs = AssetDatabase.FindAssets("t:Prefab", new[] { ReferenceFolder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p).ToList();
+        var refs = AssetDatabase.FindAssets("t:Prefab", new[] { ReferenceFolder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p).Prepend(DefaultReference).ToList();
         int cur = refs.IndexOf(ReferencePath) + 1;
         int next = EditorGUILayout.Popup("Size reference", cur, new[] { "None" }.Concat(refs.Select(Path.GetFileNameWithoutExtension)).ToArray());
         if (next != cur)

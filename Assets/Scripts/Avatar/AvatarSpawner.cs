@@ -30,6 +30,8 @@ public class AvatarSpawner : MonoBehaviour
         playerCamera.transform.localPosition = new Vector3(0f, body.EyeHeight, 0f);
         playerCamera.GetComponent<CameraAim>().SetEyeHeight(body.EyeHeight);
         playerActions.JumpHeightScale = body.JumpHeightScale;
+        // The NPC is of the player's race (thesis author, 2026-12-18); it sits in Room 4, which may be hidden.
+        FindAnyObjectByType<NpcSkin>(FindObjectsInactive.Include)?.Set(body.Skin);
 
         onActionStarted = action =>
         {

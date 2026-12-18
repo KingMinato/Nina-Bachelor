@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2678676226264465085
+--- !u!1 &420660246216762789
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,7 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5114742451551831094}
+  - component: {fileID: 3416161687106888374}
   m_Layer: 0
   m_Name: Eyes
   m_TagString: Untagged
@@ -16,13 +16,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5114742451551831094
+--- !u!4 &3416161687106888374
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2678676226264465085}
+  m_GameObject: {fileID: 420660246216762789}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.42, z: 0}
@@ -62,7 +62,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6892937491003395501}
-  - {fileID: 5114742451551831094}
+  - {fileID: 3416161687106888374}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5483393172433546214
@@ -78,8 +78,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::AvatarBody
   animator: {fileID: 6839316488864202815}
-  eyes: {fileID: 5114742451551831094}
+  eyes: {fileID: 3416161687106888374}
   jumpClipSeconds: 0.95
+  jumpHeightScale: 1
+  skin: {r: 0.5686275, g: 0.5803922, b: 0.3647059, a: 1}
 --- !u!1001 &6897293691046212173
 PrefabInstance:
   m_ObjectHideFlags: 0

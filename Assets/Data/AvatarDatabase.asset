@@ -13,42 +13,39 @@ MonoBehaviour:
   m_Name: AvatarDatabase
   m_EditorClassIdentifier: Game::AvatarDatabase
   species:
-  - id: humanC
-    male: {fileID: 1201350426484125363, guid: b0184f35b6a63504f941daccdd2e754d, type: 3}
-    female: {fileID: 4173341124824203697, guid: fcebde1e6f9d1634aa41ab3eb298e384, type: 3}
-  - id: humanI
-    male: {fileID: 9065006868087415737, guid: 4c750b7a23fbcbf429ab7125e9a69ba1, type: 3}
-    female: {fileID: 6015991372445997639, guid: b5ed4f425f611b14fa55fadd93f01aee, type: 3}
-  - id: goblin
-    male: {fileID: 1194770747260449104, guid: 726c5ead938a2ad4f8d28c1e0b92969c, type: 3}
-    female: {fileID: 7489656355162957306, guid: 58bf4a6e613e51e45a742c3844377103, type: 3}
-  - id: robot
-    male: {fileID: 4991788963454853709, guid: 36f7213a588e82b47b1be8da57febe9d, type: 3}
-    female: {fileID: 4991788963454853709, guid: 36f7213a588e82b47b1be8da57febe9d, type: 3}
-  - id: skeleton
-    male: {fileID: 3516453572123694439, guid: 5f2555cb52936ed4d824186a29772f83, type: 3}
-    female: {fileID: 3516453572123694439, guid: 5f2555cb52936ed4d824186a29772f83, type: 3}
-  - id: slime
-    male: {fileID: 150714868248998369, guid: c1fa5c7fbec047840b7206c4b902fc63, type: 3}
-    female: {fileID: 150714868248998369, guid: c1fa5c7fbec047840b7206c4b902fc63, type: 3}
-  - id: mushroom
-    male: {fileID: 154260948868704171, guid: e92726068b71cf24b98194d8528504ea, type: 3}
-    female: {fileID: 154260948868704171, guid: e92726068b71cf24b98194d8528504ea, type: 3}
-  - id: humanC_big
-    male: {fileID: 5214018608580454650, guid: 670a37a6662c45541bfbd3efe42f57e0, type: 3}
-    female: {fileID: 665772667623416458, guid: 98f28d8a23fe46f459767247a4b95eb1, type: 3}
-  - id: humanC_small
-    male: {fileID: 8275857252858811994, guid: 822565cf501d02b40a5d239e4c5dd000, type: 3}
-    female: {fileID: 7355064687187682176, guid: 2979c62249d784e46a56634383795ae4, type: 3}
+  - id: humanWhite_big
+    male: {fileID: 6582219246228859682, guid: 1a3cb577b67aa1647a3aba44c679d4bf, type: 3}
+    female: {fileID: 3448219785752861650, guid: 89e161ab3abd1344f95845d868b7398e, type: 3}
+  - id: humanWhite_small
+    male: {fileID: 6500636824201272528, guid: 59eac2a232fceca49b230c172f2a5b2e, type: 3}
+    female: {fileID: 1697895578644624577, guid: be05c85ef0161f242a7e18ba0ae676d1, type: 3}
+  - id: humanTan_big
+    male: {fileID: 9118294770038863350, guid: 378bec26b70550f4da733b1a143b429b, type: 3}
+    female: {fileID: 395475117139494723, guid: 823989c89a31db244856eccbf4fdd260, type: 3}
+  - id: humanTan_small
+    male: {fileID: 7151739481431400457, guid: 38ca2abc2533d8b4cb2dc5932c90d4ad, type: 3}
+    female: {fileID: 2677604502346899497, guid: 47fd5dbefc34f6144be3548d0b297d23, type: 3}
+  - id: humanBrown_big
+    male: {fileID: 5898345146388612095, guid: 7c72473294454684984a54d4c2a16aa3, type: 3}
+    female: {fileID: 8935098056737602702, guid: 9290a620cb9753c49bbe06042ea6b793, type: 3}
+  - id: humanBrown_small
+    male: {fileID: 7554890112398693539, guid: 298ad47e0f254a0488989ad28ce0f9ea, type: 3}
+    female: {fileID: 1875448327161391446, guid: 7f51055d06e80a043aa588725855236d, type: 3}
   - id: goblin_big
     male: {fileID: 8655371654810833550, guid: d6b7b1546fad62345b4d1f922eb1dc4a, type: 3}
     female: {fileID: 5641370642784540061, guid: 721ae6ec8a6aa344b85afea0d8070461, type: 3}
   - id: goblin_small
     male: {fileID: 5483393172433546214, guid: cadc0fab774d8fb43ac59ec5457fd376, type: 3}
     female: {fileID: 4195088394502938445, guid: 413546e09f206a4448cc050942a70c80, type: 3}
-  - id: slime_big
-    male: {fileID: 4357049070867542095, guid: f372860faef395b4d8ee4911ba363f23, type: 3}
-    female: {fileID: 4357049070867542095, guid: f372860faef395b4d8ee4911ba363f23, type: 3}
-  - id: slime_small
-    male: {fileID: 2406396042742176229, guid: 7729e6a793961b846bb1c9d28e88bb6a, type: 3}
-    female: {fileID: 2406396042742176229, guid: 7729e6a793961b846bb1c9d28e88bb6a, type: 3}
+  - id: darkelf_big
+    male: {fileID: 7872116028482948892, guid: aba0897e358b542499e5082112a415a3, type: 3}
+    female: {fileID: 2865906389227529313, guid: bff68112a46f336429807ece5cfd96ab, type: 3}
+  - id: darkelf_small
+    male: {fileID: 3682658508341751501, guid: 42ba3669f2875fd46bfde7f466dfcefd, type: 3}
+    female: {fileID: 4509493300490964289, guid: 736debd453f4cbc4a8b729d6badf80ce, type: 3}
+  - id: tiefling_big
+    male: {fileID: 8726386541733104625, guid: c8d49687e023957419f27e25210a3ed5, type: 3}
+    female: {fileID: 5215484009755766977, guid: d75a79abe4c106949ba50395d3beed23, type: 3}
+  - id: tiefling_small
+    male: {fileID: 5672746218293895896, guid: fc0145efb0e490c4fa2fee0890ca350d, type: 3}
+    female: {fileID: 4411600232306046739, guid: 4c92f0688a0910648b23fe9bc9c153a6, type: 3}

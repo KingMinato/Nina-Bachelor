@@ -28,9 +28,9 @@ Data is linked across all three via `pid` (Qualtrics ResponseID from Survey A).
 |---|---|---|
 | `pid` | string | Qualtrics ResponseID |
 | `g` | `m`, `w`, anything else | Gender from survey. `m`/`w` used directly, anything else or missing -> random 50/50 |
-| `s` | `1`-`4` | Condition (race x size, see section 4), assigned and balanced by Qualtrics. Missing/invalid -> random |
-| `debug` | `1` | Skips tutorial, shows the debug overlay, does NOT post to Google Sheet. The debug switchers (one column top right: the overlay card with state and parameters, then rows "Avatar", "Raum", "UI" showing the current value; a row opens a panel of titled groups, Avatar: study avatars s = 1-4, other candidates, gender, jump) are shown in every test run (no `pid` or `debug=1`), always in the Unity Editor and, while `debugTools` is `true` in config.json, also in runs coming from Survey A. `debugTools` must be `false` for the pilot |
-| `a` | avatar species id | Test runs only (no `pid` or `debug=1`): shows this avatar regardless of `s`, e.g. `?a=slime&g=w`. Ignored in real runs |
+| `s` | `1`-`12` | Condition (avatar type x size, see section 4), assigned and balanced by Qualtrics. Missing/invalid -> random |
+| `debug` | `1` | Skips tutorial, shows the debug overlay, does NOT post to Google Sheet. The debug switchers (one column top right: the overlay card with state and parameters, then rows "Avatar", "Raum", "UI" showing the current value; a row opens a panel of titled groups, Avatar: study avatars s = 1-12, gender, jump) are shown in every test run (no `pid` or `debug=1`), always in the Unity Editor and, while `debugTools` is `true` in config.json, also in runs coming from Survey A. `debugTools` must be `false` for the pilot |
+| `a` | avatar species id | Test runs only (no `pid` or `debug=1`): shows this avatar regardless of `s`, e.g. `?a=tiefling_small&g=w`. Ignored in real runs |
 | `room` | room variant name | Test runs only: starts with this furnishing variant (see section 5a), e.g. `?debug=1&room=Holz`. Ignored in real runs |
 | `ui` | UI style name | Test runs only: starts with this UI style (see section 6a), e.g. `?debug=1&ui=Skizze`. Ignored in real runs |
 | `lang` | `de`, `en` | Language. Starts with `en` (any case) -> English (`textsEn`, `textEn` of the tutorial steps), anything else or missing -> German |
@@ -44,7 +44,7 @@ Parse from `Application.absoluteURL`. If `pid` is missing, generate `test-<times
 | `pid` | from input |
 | `g` | raw gender value received |
 | `ag` | avatar gender actually used (`m`/`w`) |
-| `s` | condition actually used (1-4) |
+| `s` | condition actually used (1-12) |
 | `r1` | Round 1: amount player keeps (0-100 coins) |
 | `r2` | Round 2: 1 = accepted, 0 = rejected |
 | `r3` | Round 3: amount player keeps (0-100) |
@@ -115,30 +115,36 @@ Target total duration: about 5 minutes.
 
 ## 4. Avatars
 
-- **Size study (thesis author's feedback 2026-11-13):** the research question is now the effect of the avatar's size, not of 4 species. 2 races x 2 sizes, `config.json` (`species`) maps `s` = 1-4 to avatar ids: 1 `humanC_big`, 2 `humanC_small`, 3 `goblin_big`, 4 `goblin_small`. The second race is open (Goblin or Blob = `slime_big` / `slime_small`, mockup `_Mockups/Groesse`); Goblin is the interim choice. Big / small: eyes one head (0.25 m) above / below the NPC's eyes (1.67 m), so 1.92 m / 1.42 m, the same for m and w (`AvatarBuilder.SizeSpecs`, `eyeHeight`). The blob is scaled uniformly like the others (about 4 m / 3 m wide; the developer rejected a vertically stretched blob, 2026-11-13); its clipping through walls and doors is not visible in first person, and the mirrors still show it whole. The characters should not look threatening, only bigger or smaller. The rooms stay unchanged, the size shows through the camera height (door, furniture, NPC). Mirrors need no change: from 1.2 m away a 2.4 m mirror shows the big avatar's jump completely.
-- Candidates (from the earlier 4-species design; all built, the unscaled ones unmapped):
+- **Study design (thesis author and supervisor, 2026-12-18):** effect of the avatar's size and of being human or not. 6 avatar types x 2 sizes = 12 conditions, `config.json` (`species`) maps `s` = 1-12 to avatar ids `<type>_<size>`; Qualtrics assigns them evenly, so 25 % each small/big human/non-human and 1/3 per type within:
 
-  | id | Model | Variants |
+  | s | ids | |
   |---|---|---|
-  | `humanC` | Synty `SM_Gen_Chr_Street_Male_02` / `_Female_02` (PDF letter C) | m/w |
-  | `humanI` | Synty Office `SM_Chr_Business_Male_02` / `_Female_02` (I) | m/w |
-  | `goblin` | Synty Dungeon `SM_Chr_Goblin_Male_01` / `_Female_01` (L) | m/w |
-  | `robot` | Synty `SM_Gen_Chr_Robot_01` (R) | one, used for m and w |
-  | `skeleton` | Synty `SM_Gen_Chr_Skeleton_01` | one |
-  | `slime` | Creatures_3D slime, scaled 1.8 | one |
-  | `mushroom` | Lil Pupinduy `Mushroom_1` | one |
+  | 1-3 | `humanWhite_big`, `humanTan_big`, `humanBrown_big` | human, big |
+  | 4-6 | `humanWhite_small`, `humanTan_small`, `humanBrown_small` | human, small |
+  | 7-9 | `goblin_big`, `darkelf_big`, `tiefling_big` | non-human, big |
+  | 10-12 | `goblin_small`, `darkelf_small`, `tiefling_small` | non-human, small |
 
-  Former mapping (2026-10-31): 1 `humanC`, 2 `goblin`, 3 `slime`, 4 `cow`. The cow is no longer an avatar (removed 2026-11-13), only a figurine on the shelf in Room 2 (Holz variant, thesis author's wish).
-- Size (decided 2026-10-30): humanoids keep their size, creatures are roughly human-sized, the camera sits at each avatar's own eyes (humans 1.67 m, mushroom 0.9 m, slime 0.85 m).
+  Each in m and w (from `ag`). Big / small: eyes one head (0.25 m) above / below the NPC's eyes (1.67 m), so 1.92 m / 1.42 m, the same for m and w (`AvatarBuilder.Sizes`). The characters should not look threatening, only bigger or smaller. The rooms stay unchanged, the size shows through the camera height (door, furniture, NPC). Mirrors need no change: from 1.2 m away a 2.4 m mirror shows the big avatar's jump completely.
+- Models (all from the packs, chosen by the developer in the mockups 2026-12-18; self-made ears/horns/tusks were rejected):
+
+  | type | Model |
+  |---|---|
+  | `humanWhite` / `humanTan` / `humanBrown` | Synty Generic `SM_Gen_Chr_Street_Male_02` / `_Female_02`. Skin tones are other skin swatches of the pack's atlas (`Generic_01_A`): `AvatarBuilder.Reskin` copies the mesh with the skin UVs moved (lips, skin, stubble rows) into `Assets/Synty/_MirrorGame` (git-ignored, derived from licensed data). "Weniger weiß" was rejected. |
+  | `goblin` | Synty Dungeon `SM_Chr_Goblin_Male_01` / `_Female_01`, stands for the orc (developer's decision, the packs have no orc) |
+  | `darkelf` | Synty Modular Fantasy Hero, assembled by `AvatarBuilder.Modular`: outfit set 14 (tunic, trousers), head 01, hair 01 (m) / 26 (w), ears `Chr_Ear_Ear_02`, blue-grey skin |
+  | `tiefling` | same body, horns `Chr_HelmetAttachment_07`, red skin |
+
+  Fantasy Hero skin colour: material `Art/Avatars/FantasyHero_<type>.mat`, `_Color_Skin`, `_Color_Stubble` and `_Color_Scar` (all three, otherwise parts of the face stay pink). Earlier candidates (humanI, robot, skeleton, slime, mushroom, cow) are removed; the cow is only a figurine on the shelf in Room 2 (Holz variant, thesis author's wish).
+- NPC of the player's race (thesis author, 2026-12-18): `AvatarBody.Skin` (set by the builder) goes to `NpcSkin` on the NPC (`AvatarSpawner`), which sets the same three skin colours on a copy of the NPC material. Hood and face cloth stay (developer), so mostly hands and eyes show it; the NPC's size and gender do not change.
 - NPC: "V" from the Modular Fantasy Hero kit, grey hood + face cloth + long robe (`Assets/Prefabs/NPC.prefab`, material `Art/NPC/NPC_Grey.mat`).
 - Eye contact: when the player arrives in front of the NPC, `CameraAim` (on the main camera) tilts the camera towards the NPC's face, and `NpcLookAt` (on the NPC, humanoid look-at IK, IK Pass on in `Avatar.controller`) turns the NPC's head towards the player's eyes, so it looks down at small avatars.
 - No exaggerated gender features. Neutral colors. Differences only through e.g. long/short hair, angular/round face shape, broad/narrow shoulders.
 - Player cannot choose an avatar. Selected from `ag` + `s`.
 - Characters will come from the Unity Asset Store (free if possible). Build the avatar system so models can be swapped easily: an `AvatarDatabase` ScriptableObject mapping (species, gender) -> prefab.
-- All avatar prefabs share `Animations/Avatar.controller` (Idle, Jump with trigger `Jump` and speed parameter `JumpSpeed`, Crouch with bool `Crouch`, Walk with bool `Walk`, set by `AvatarBody` when the avatar moves faster than 0.3 m/s). Humanoids and the NPC use the generated clips `Humanoid_Idle` / `Humanoid_Jump` / `Humanoid_Crouch` / `Humanoid_Walk`; slime and mushroom use `AnimatorOverrideController`s with their own clips (walk: slime `move`, mushroom `Anim_Mushroom_Walk`; crouch = idle, they squash via `AvatarBody.SetCrouch`). No turn animation.
+- All avatar prefabs share `Animations/Avatar.controller` (Idle, Jump with trigger `Jump` and speed parameter `JumpSpeed`, Crouch with bool `Crouch`, Walk with bool `Walk`, set by `AvatarBody` when the avatar moves faster than 0.3 m/s). All avatars and the NPC are humanoids and use the generated clips `Humanoid_Idle` / `Humanoid_Jump` / `Humanoid_Crouch` / `Humanoid_Walk`. No turn animation.
 - Avatar prefab layout: root (`AvatarBody`) on the ground directly below the eyes, child `Eyes` marker, the model as nested prefab offset so its eyes sit above the root. The spawned player avatar is entirely on layer `FirstPersonHidden`, only its mirror clones are visible.
-- Editor tools (menu **Mirror Game**): `Build Humanoid Clips` (`Editor/HumanoidClipBuilder.cs`, poses as muscle values, jump timing matches `PlayerActions`), `Build Avatars` (`Editor/AvatarBuilder.cs`: controller, overrides, all prefabs, NPC, `Data/AvatarDatabase.asset`). Rerun after changing a model, scale or eye position.
-- Licensing: Synty, Creatures_3D, Lil Pupinduy and Backrock folders are git-ignored (public repo). Prefabs/controllers in the repo only reference them, so a fresh clone cannot build without the packs.
+- Editor tools (menu **Mirror Game**): `Build Humanoid Clips` (`Editor/HumanoidClipBuilder.cs`, poses as muscle values, jump timing matches `PlayerActions`), `Build Avatars` (`Editor/AvatarBuilder.cs`: controller, all 24 prefabs (prefabs of avatars no longer built are deleted), NPC, `Data/AvatarDatabase.asset`). Rerun after changing a model, skin, part or eye position.
+- Licensing: Synty (including the derived meshes in `Synty/_MirrorGame`), Creatures_3D, Lil Pupinduy and Backrock folders are git-ignored (public repo). Prefabs/controllers in the repo only reference them, so a fresh clone cannot build without the packs.
 
 ---
 
@@ -221,7 +227,7 @@ Three styles from the prototype round (Mockup Viewer, rated "Gut"), switchable a
   "round2NpcKeeps": 50,
   "round4NpcKeeps": 75,
   "turnAngle": 90,
-  "species": ["humanC_big", "humanC_small", "goblin_big", "goblin_small"],
+  "species": ["humanWhite_big", "humanTan_big", "humanBrown_big", "humanWhite_small", "...", "tiefling_small"],
   "submitTimeoutSeconds": 5,
   "appsScriptUrl": "https://script.google.com/macros/s/XXXX/exec",
   "debugTools": true,
@@ -284,7 +290,7 @@ Assets/
   Plugins/WebGL/ Redirect.jslib
   Editor/        BuildScript.cs, HumanoidClipBuilder.cs, AvatarBuilder.cs, RoomBuilder.cs, RoomVariantBuilder.cs, LightingBuilder.cs, UiStyleBuilder.cs, MockupViewer/ (MockupViewerWindow.cs)
   Art/UI/        Fonts/ (OFL TTFs + TMP assets), Styles/<Style>/*.png + sprites.json (generated by Tools/ui_sprites.py), Sounds/<Style>/*.wav (Tools/ui_sounds.py)
-  Animations/    Avatar.controller, Humanoid_Idle/Jump/Crouch.anim, *.overrideController
+  Animations/    Avatar.controller, Humanoid_Idle/Jump/Crouch/Walk.anim
   Prefabs/       Avatars/Avatar_<id>[_m|_w].prefab, NPC.prefab
   Data/          AvatarDatabase.asset, UiStyles/Pixel|Skizze|Holz.asset
   StreamingAssets/config.json
@@ -293,9 +299,9 @@ Assets/
 
 One scene. Rooms 1-4, mirror worlds and NPC all live in `Main.unity`.
 
-**Mockups** (design variants: renders, images, sounds, prefabs) are reviewed in **Mirror Game/Mockup Viewer** (`Editor/MockupViewer/MockupViewerWindow.cs`, namespace `MirrorGame.Editor`, copied from 1BillionCows 2026-12-18 plus the size reference avatar; English UI). Claude writes `Assets/_Mockups/{Name}/mockup.json` (`title`, `description`, `question`, optional `loop`, `variants[]` with `name`, `description`, `files[]`; file paths relative to the folder or starting with `Assets/`) plus the files. The folder is git-ignored, local only, deleted after the decision. The developer rates variants Good / Tweak / No (`rating` in `feedback.json`), comments, and presses "Submit decision" (`decided`); Claude reads `feedback.json` next to `mockup.json`. List, grid and focus views; a video can be a `*.frames~` folder of jpg frames plus `fps.txt`. Prefabs render live next to an avatar for size (settings "Size reference", default `Avatar_humanC_m`); in Play mode "Spawn in game" places them in front of the camera. Self-check a prefab mockup with `MirrorGame.Editor.MockupViewerWindow.RenderPng(prefabPath, time, outPng)` via `script eval`. Scripts inside `_Mockups` compile into the game, so delete the mockup before a build. A component with `public void MockupSample(float t, Camera cam)` can pose itself for the preview. A `*_anim.png` strip of square frames plays at 8 fps.
+**Mockups** (design variants: renders, images, sounds, prefabs) are reviewed in **Mirror Game/Mockup Viewer** (`Editor/MockupViewer/MockupViewerWindow.cs`, namespace `MirrorGame.Editor`, copied from 1BillionCows 2026-12-18 plus the size reference avatar; English UI). Claude writes `Assets/_Mockups/{Name}/mockup.json` (`title`, `description`, `question`, optional `loop`, `variants[]` with `name`, `description`, `files[]`; file paths relative to the folder or starting with `Assets/`) plus the files. The folder is git-ignored, local only, deleted after the decision. The developer rates variants Good / Tweak / No (`rating` in `feedback.json`), comments, and presses "Submit decision" (`decided`); Claude reads `feedback.json` next to `mockup.json`. List, grid and focus views; a video can be a `*.frames~` folder of jpg frames plus `fps.txt`. Prefabs render live next to an avatar for size (settings "Size reference", default the NPC prefab (eyes 1.67 m)); in Play mode "Spawn in game" places them in front of the camera. Self-check a prefab mockup with `MirrorGame.Editor.MockupViewerWindow.RenderPng(prefabPath, time, outPng)` via `script eval`. Scripts inside `_Mockups` compile into the game, so delete the mockup before a build. A component with `public void MockupSample(float t, Camera cam)` can pose itself for the preview. A `*_anim.png` strip of square frames plays at 8 fps.
 
-**Scene layout** (greybox, milestone 2): both rooms 6 x 6 m interior, 3 m high, walls 0.2 m. Room 1 centred at the origin, mirrors on -x (left), +z (top), -z (bottom), door (1.2 x 2.2 m) in the +x wall. Room 2 directly behind it, centre x = 6.2. Player rig (`PlayerRig`, with `PlayerActions`, camera at 1.6 m and the avatar as children) starts at the origin facing the door (+x). `WalkToDoor` stops at (2.2, 0, 0) facing the door, then the door opens; `WalkToNpc`: doorway (3.1, 0, 0), then (6.0, 0, 0) facing +x; NPC at (7.4, 0, 0) facing -x. Mirrors are body-sized (1.5 x 2.4 m, bottom edge 0.15 m above the floor) centred on each mirror wall (`World/Room1/MirrorWall*`), with a dark frame and a subtle glass tint. The avatar is spawned into `PlayerRig` at startup (`Game/AvatarSpawner`), which also moves the camera to the avatar's eye height. The NPC prefab sits under `NPC`. Jump: 0.15 s windup, 0.6 s in the air (0.5 m high, times `AvatarBody.jumpHeightScale`: blob 0.6, set by `AvatarBuilder`), 0.2 s landing (`PlayerActions`); the avatar's jump clip is stretched to that duration.
+**Scene layout** (greybox, milestone 2): both rooms 6 x 6 m interior, 3 m high, walls 0.2 m. Room 1 centred at the origin, mirrors on -x (left), +z (top), -z (bottom), door (1.2 x 2.2 m) in the +x wall. Room 2 directly behind it, centre x = 6.2. Player rig (`PlayerRig`, with `PlayerActions`, camera at 1.6 m and the avatar as children) starts at the origin facing the door (+x). `WalkToDoor` stops at (2.2, 0, 0) facing the door, then the door opens; `WalkToNpc`: doorway (3.1, 0, 0), then (6.0, 0, 0) facing +x; NPC at (7.4, 0, 0) facing -x. Mirrors are body-sized (1.5 x 2.4 m, bottom edge 0.15 m above the floor) centred on each mirror wall (`World/Room1/MirrorWall*`), with a dark frame and a subtle glass tint. The avatar is spawned into `PlayerRig` at startup (`Game/AvatarSpawner`), which also moves the camera to the avatar's eye height. The NPC prefab sits under `NPC`. Jump: 0.15 s windup, 0.6 s in the air (0.5 m high, times `AvatarBody.jumpHeightScale`, 1 for all current avatars), 0.2 s landing (`PlayerActions`); the avatar's jump clip is stretched to that duration.
 
 **Rooms 2-4** (`Editor/RoomBuilder.cs`, menu **Mirror Game/Build Rooms**, then rerun Build Room Variants; safe to rerun): Room 2 at (6.2, 0, 0) (mirror +x, door to Room 3 in -z), Room 3 at (6.2, 0, -6.2) (mirror -z, levers on +x, door to Room 4 in -x), Room 4 at (0, 0, -6.2) (NPC at the back wall (-2.4, 0, -6.2) facing +x, player enters to (1.8, 0, -6.2), NPC spot (-1, 0, -6.2)). Walking spots and arrows: `World/Nav/Room1-4` (`RoomNav`, `Spot_<id>`, `Arrow_<id>`), door spots 1.5 m from the centre towards the door, `Back` spots the same towards the entrance door (back door buttons `Door<N>BackButton`). `GameFlow` loops over the rooms (`navs`, `doors`, `walksToDoor`, `walksInto`). Chairs in the variants are placed by `RoomVariantBuilder.ChairAt` in front of their table. The greybox values above for Room 2 and the NPC are outdated. Every room has its own walls (0.1 m each side of a shared wall), so each mirror copy is complete. Each doorway has a `FloorSill` per room (floor material, as deep as the room's wall), otherwise the floor would have a gap under the door. Doors are under `World/Doors` (Door1-3), key and levers under `World/Interactive`; neither is part of a room copy, the mirror worlds copy them as `sharedParts` and sync them every `LateUpdate`. Mirror worlds are grouped per room (`World/MirrorWorlds/Room1-3`). Room 4 overlaps the mirror world behind Room 1's bottom mirror, so `GameFlow` shows only the current room(s) and their mirror worlds (`roomGroups`, `roomMirrors`).
 
@@ -324,7 +330,7 @@ function doPost(e) {
 
 Important: send the POST with `Content-Type: text/plain` (JSON in the body) to avoid a CORS preflight, which Apps Script does not answer. Use `UnityWebRequest` with an `UploadHandlerRaw` and set the header manually.
 
-Analysis: `Tools/sheet_analysis.gs` (second script file in the same Apps Script project, run `updateAnalysis` once, then menu "Mirror Game > Auswertung aktualisieren", also refreshes on open). It writes the sheets "Auswertung" (at a glance: colour-coded summary per condition x avatar gender, plus per size and per race, then every participant with avatar, gender and the four decisions in words), "Statistik" (sample, descriptives per condition / size / race / avatar gender / survey gender / device, two-way ANOVA size x race (type III, checked against a numpy regression), ANOVA + Kruskal-Wallis, Welch t + Mann-Whitney, chi-square, paired t R1 vs R3, effect sizes, legend) and "Daten (bereinigt)" (one row per pid, readable columns, derived offers, for CSV export). Only test = 0, first run per pid. Values are computed in the script, not as sheet formulas (formulas written by Apps Script broke in the German-locale sheet). The statistics were checked against scipy. Keep `SPECIES` (ids `<race>_<size>`, race and size are derived from them) and the round parameters at the top in sync with config.json.
+Analysis: `Tools/sheet_analysis.gs` (second script file in the same Apps Script project, run `updateAnalysis` once, then menu "Mirror Game > Auswertung aktualisieren", also refreshes on open). It writes the sheets "Auswertung" (at a glance: colour-coded summary per condition x avatar gender, plus per size and per race, then every participant with avatar, gender and the four decisions in words), "Statistik" (sample, descriptives per condition / size / race / avatar gender / survey gender / device, two-way ANOVA size x race (type III, checked against a numpy regression), ANOVA + Kruskal-Wallis, Welch t + Mann-Whitney, chi-square, paired t R1 vs R3, effect sizes, legend) and "Daten (bereinigt)" (one row per pid, readable columns, derived offers, for CSV export). Only test = 0, first run per pid. Values are computed in the script, not as sheet formulas (formulas written by Apps Script broke in the German-locale sheet). The statistics were checked against scipy. Keep `SPECIES` (ids `<type>_<size>`; size, type and race = Mensch / Nicht-Mensch are derived from them; the 2 x 2 ANOVA is size x race, the types are compared within humans and within non-humans) and the round parameters at the top in sync with config.json.
 
 Note: the university may have data storage rules. Keep the submitter behind an interface so the backend can be swapped later.
 
@@ -357,7 +363,7 @@ In the Editor, log the URL instead of redirecting. URL-encode all values.
 **Survey A**
 1. Questions: consent, gender, other pre-questions.
 2. Survey Flow: after the gender question, Branch logic sets Embedded Data `gender` to `m` or `w`. Other answers set `gender = x` (game randomizes).
-3. Survey Flow: Randomizer with 4 Embedded Data elements (`species = 1`, `2`, `3`, `4`), "Randomly present 1 of the following elements", **Evenly Present Elements** enabled.
+3. Survey Flow: Randomizer with 12 Embedded Data elements (`species = 1` ... `12`), "Randomly present 1 of the following elements", **Evenly Present Elements** enabled.
 4. End of Survey: Redirect to URL
    `https://<host>/?pid=${e://Field/ResponseID}&g=${e://Field/gender}&s=${e://Field/species}&lang=${e://Field/Q_Language}`
    Free Qualtrics accounts cannot redirect ("Für Ihre Instanz nicht verfügbar"). Workaround used in the test setup: End of Survey -> Customize -> "Nachricht zum Umfragenende aus der Bibliothek" with a link (`<a href="<URL above>" target="_self">`). Piped fields work in that message. Switch back to a real redirect on a licensed account.
@@ -389,7 +395,7 @@ Note: "Evenly Present" counts assignments, not completions. Dropouts can unbalan
 
 ## 13. Milestones
 
-Status: milestone 1 done (2026-10-27). Full chain Survey A -> Game -> Sheet -> Survey B verified 2026-10-29. Milestone 2 done (2026-10-29). Milestone 3 done (2026-10-29). Milestone 4 built 2026-10-30 (all 8 candidates and the NPC checked in the mirrors in play mode), waiting for review in Unity and the thesis author's final 4 species. Thesis author's feedback (2026-10-31) built in: 4 rooms (key, levers), crouch steps, species humanC/goblin/slime/cow, Holz room and UI as start, her texts in German and English (`lang`), coins instead of CHF, 90:10 rejected. Thesis author's feedback 2026-11-13: size study (2 races x 2 sizes, section 4), cow figurine. Next: milestone 5.
+Status: milestone 1 done (2026-10-27). Full chain Survey A -> Game -> Sheet -> Survey B verified 2026-10-29. Milestone 2 done (2026-10-29). Milestone 3 done (2026-10-29). Milestone 4 built 2026-10-30 (all 8 candidates and the NPC checked in the mirrors in play mode), waiting for review in Unity and the thesis author's final 4 species. Thesis author's feedback (2026-10-31) built in: 4 rooms (key, levers), crouch steps, species humanC/goblin/slime/cow, Holz room and UI as start, her texts in German and English (`lang`), coins instead of CHF, 90:10 rejected. Thesis author's feedback 2026-11-13: size study, cow figurine. 2026-12-18: 12 conditions (3 human skin tones, goblin / dark elf / tiefling, x 2 sizes), NPC of the player's race (section 4). Next: milestone 5.
 
 1. **Foundation** (done): BuildScript, config loading, URL params, GameFlow with placeholder UI, ultimatum logic, SessionData, submit + redirect. Primitives only. Goal: full run Qualtrics -> Game -> Sheet -> Qualtrics works end to end.
 2. **Rooms and movement** (done): Room 1 and 2 greybox, door, turn/jump buttons, tutorial steps from config, walk to NPC.
@@ -427,7 +433,7 @@ All checked by the developer (2026-10-31, repeatedly), including data in Sheet a
 
 ## 15. Open Points
 
-- Size study: second race Goblin or Blob (thesis author decides with the mockup images); "Mensch" is `humanC` (alternative `humanI`). Survey B / the thesis must know that `s` now means race x size. After the decision remove the unused candidates from the builder (build size).
+- 12 conditions (2026-12-18): Survey A needs the randomizer with 12 elements, Survey B / the thesis must know the `s` mapping (section 4). Redeploy `Tools/sheet_analysis.gs` (new species, extra column "Avatar-Typ" in "Daten (bereinigt)"). The NPC taking the player's race adds an in-group factor; the thesis author decided it.
 - Room variants: Holz is the start; Büro, Stein, Hütte kept for comparison. After the final choice remove the others (and unused packs) from the builder.
 - UI style Holz chosen. Remove Pixel and Skizze from the builder once confirmed (fonts, sprites, looks).
 - Balance display may be counterproductive (thesis author discusses with the lecturer): `showBalance` in config.json.

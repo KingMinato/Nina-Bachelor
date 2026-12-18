@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Test tool (starts inactive, GameFlow activates it in the Unity Editor and in test runs):
-// switches the player avatar instantly. The "Avatar" row opens a panel with the study avatars (s = 1-4),
-// the other candidates, gender and jump. The buttons are created from an inactive template button at startup.
+// switches the player avatar instantly. The "Avatar" row opens a panel with the study avatars (s = 1-12),
+// other avatars (only if the database has ids outside config.species), gender and jump. The buttons are created from an inactive template button at startup.
 public class DebugAvatarSwitcher : MonoBehaviour
 {
     [SerializeField] AvatarSpawner spawner;
@@ -14,7 +14,7 @@ public class DebugAvatarSwitcher : MonoBehaviour
     [SerializeField] Transform grid;
     [SerializeField] Button template;
 
-    // Species ids of the conditions s = 1-4 (config.species), set by GameFlow before activating.
+    // Species ids of the conditions s = 1-12 (config.species), set by GameFlow before activating.
     [System.NonSerialized] public string[] study = new string[0];
 
     Button[] speciesButtons;
@@ -26,8 +26,8 @@ public class DebugAvatarSwitcher : MonoBehaviour
     {
         ids = study.Concat(spawner.SpeciesIds.Except(study)).ToArray();
         speciesButtons = new Button[ids.Length];
-        var studyGrid = DebugPanels.Section(grid, template, "Studie (s = 1–4)");
-        var otherGrid = DebugPanels.Section(grid, template, "Weitere Kandidaten");
+        var studyGrid = DebugPanels.Section(grid, template, $"Studie (s = 1–{study.Length})");
+        var otherGrid = ids.Length > study.Length ? DebugPanels.Section(grid, template, "Weitere Avatare") : null;
         for (int i = 0; i < ids.Length; i++)
         {
             string id = ids[i];

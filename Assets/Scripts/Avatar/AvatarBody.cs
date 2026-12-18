@@ -15,9 +15,12 @@ public class AvatarBody : MonoBehaviour
     [SerializeField] float jumpClipSeconds = 1f;
     [Tooltip("Factor on the player's jump height (the blob looks too high at the full height).")]
     [SerializeField] float jumpHeightScale = 1f;
+    [Tooltip("Skin colour of this avatar, given to the NPC (set by AvatarBuilder).")]
+    [SerializeField] Color skin = Color.white;
 
     public float EyeHeight => eyes.localPosition.y;
     public float JumpHeightScale => jumpHeightScale;
+    public Color Skin => skin;
 
     bool crouched;
     float squash = 1f;

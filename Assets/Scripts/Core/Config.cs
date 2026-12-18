@@ -14,8 +14,13 @@ public class Config
     public int round2NpcKeeps = 50;
     public int round4NpcKeeps = 75;
     public float turnAngle = 90f;
-    // Avatar species id (from the AvatarDatabase) for each Qualtrics species value s = 1..4.
-    public string[] species = { "humanC_big", "humanC_small", "goblin_big", "goblin_small" };
+    // Avatar species id (from the AvatarDatabase) for each Qualtrics species value s = 1..12 (2026-12-18):
+    // human big (3 skin tones), human small, non-human big (goblin = orc, dark elf, tiefling), non-human small.
+    public string[] species =
+    {
+        "humanWhite_big", "humanTan_big", "humanBrown_big", "humanWhite_small", "humanTan_small", "humanBrown_small",
+        "goblin_big", "darkelf_big", "tiefling_big", "goblin_small", "darkelf_small", "tiefling_small",
+    };
     public float submitTimeoutSeconds = 5f;
     public string appsScriptUrl = "";
     public string returnUrlTemplate = "";

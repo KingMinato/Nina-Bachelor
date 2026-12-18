@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // Incoming parameters from Qualtrics Survey A, plus the values derived from them.
 public class UrlParams
 {
-    public const int SpeciesCount = 4;
+    public const int SpeciesCount = 12;
 
     public string Pid;
     public string RawGender;     // exactly as received, "" if missing

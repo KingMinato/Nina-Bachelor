@@ -30,7 +30,7 @@ public static class DebugPanels
         openRow = show ? row : null;
     }
 
-    // "Avatar  humanC_big · m": name muted, value bright.
+    // "Avatar  humanWhite_big · m": name muted, value bright.
     public static void SetRow(Button row, string name, string value) =>
         row.GetComponentInChildren<TMP_Text>().text = $"<color={Muted}>{name}</color>   {value}";
 

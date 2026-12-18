@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Nina Bachelor</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1e1e; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1e1e; touch-action: none;
+      /* no text selection, long-press menu or grey tap flash on touch screens */
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #1e1e1e; }
     #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-family: sans-serif; color: #ddd; }
     #bar { width: min(60vw, 320px); height: 8px; background: #444; border-radius: 4px; overflow: hidden; }
@@ -13,7 +15,7 @@
   </style>
 </head>
 <body>
-  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <canvas id="unity-canvas" tabindex="-1" oncontextmenu="return false"></canvas>
   <div id="loader">
     <div>Wird geladen&hellip;</div>
     <div id="bar"><div id="fill"></div></div>
@@ -22,6 +24,12 @@
     var canvas = document.querySelector("#unity-canvas");
     var loader = document.querySelector("#loader");
     var fill = document.querySelector("#fill");
+    // Same rule as the game (UrlParams): lang starting with "en" -> English.
+    var english = /[?&]lang=en/i.test(location.search);
+    if (english) {
+      document.documentElement.lang = "en";
+      loader.firstElementChild.textContent = "Loading\u2026";
+    }
 
     var config = {
       dataUrl: "Build/WebGL.data.unityweb",
@@ -43,7 +51,7 @@
       }).then(function () {
         loader.style.display = "none";
       }).catch(function (message) {
-        loader.firstElementChild.textContent = "Fehler beim Laden: " + message;
+        loader.firstElementChild.textContent = (english ? "Loading failed: " : "Fehler beim Laden: ") + message;
       });
     };
     document.body.appendChild(script);

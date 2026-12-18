@@ -105,8 +105,9 @@ public static class LightingBuilder
             foreach (float dx in new[] { -0.45f, 0.45f })
                 foreach (float dz in new[] { -0.45f, 0.45f })
                     foreach (float y in new[] { b.min.y - 0.6f, b.min.y + 0.05f })
-                        if (y > 0.1f)
-                            probes.Add(new Vector3(b.center.x + dx, y, b.center.z + dz));
+                        if (y > 0.1f) // kept inside the room: a probe inside a wall is black and darkens the props near it
+                            probes.Add(new Vector3(Mathf.Clamp(b.center.x + dx, Centres[room].x - 2.9f, Centres[room].x + 2.9f), y,
+                                Mathf.Clamp(b.center.z + dz, Centres[room].z - 2.9f, Centres[room].z + 2.9f)));
         var down = Quaternion.Euler(90f, 0f, 0f);
         if (n.Contains("Light_07"))
         {
@@ -116,15 +117,10 @@ public static class LightingBuilder
         }
         else if (n.Contains("Light_04") || n.Contains("Light_05"))
             AddLight(parent, n, LightType.Point, new Vector3(b.center.x, b.min.y + 0.12f, b.center.z), down, Warm, 2.5f).range = 4.5f;
-        else if (n.Contains("DeskLamp_06") || n.Contains("DeskLamp_07"))
+        // Room 3's Desklamp_02 too: as a spot its cone made a bright arc on the wall just above the desk, while the desk
+        // (probe lit, one sample per object) showed no pool, so it looked like light shining through the wall.
+        else if (n.Contains("DeskLamp_06") || n.Contains("DeskLamp_07") || n.Contains("Desklamp_02"))
             AddLight(parent, n, LightType.Point, new Vector3(b.center.x, b.max.y - 0.12f, b.center.z), down, Warm, 1.1f).range = 3f;
-        else if (n.Contains("Desklamp_02"))
-        {
-            var spot = AddLight(parent, n, LightType.Spot, new Vector3(b.center.x, b.max.y - 0.14f, b.center.z), down, Warm, 4f);
-            spot.range = 3.5f;
-            spot.spotAngle = 120f;
-            spot.innerSpotAngle = 60f;
-        }
     }
 
     static bool IsLamp(string name) => name.Contains("Light_0") || name.IndexOf("lamp", System.StringComparison.OrdinalIgnoreCase) >= 0;
